@@ -26,6 +26,10 @@ const config: CapacitorConfig = {
       backgroundColor: "#0f110e",
       showSpinner: false,
     },
+    LocalNotifications: {
+      smallIcon: "ic_notification",
+      iconColor: "#5b6b45",
+    },
     StatusBar: {
       style: "DARK",
       backgroundColor: "#00000000",

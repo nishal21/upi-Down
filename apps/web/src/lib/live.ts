@@ -161,13 +161,16 @@ function poll(): Promise<void> {
   const c = typeof AbortController !== "undefined" ? new AbortController() : null;
   controller = c;
   const task = (async () => {
+    let fromOfflineCopy = false;
     try {
       const res = await fetchWithTimeout(API_URL + "/api/status", { cache: "no-store", signal: c?.signal });
       if (!res.ok) throw new Error(String(res.status));
       const snap = parseSnapshot(await res.text());
       if (c?.signal.aborted) return;
       if (res.headers.get("x-upidown-offline") === "1") {
+        fromOfflineCopy = true;
         if (!state.snapshot) emit({ snapshot: snap, stale: true, connection: "offline" });
+        else emit({ stale: true, connection: "offline" });
         throw new Error("Offline copy");
       }
       accept(snap);
@@ -178,7 +181,7 @@ function poll(): Promise<void> {
       if (c?.signal.aborted) return;
       const offline = typeof navigator !== "undefined" && navigator.onLine === false;
       emit({
-        connection: offline || failures >= 1 ? "offline" : "polling",
+        connection: offline || failures >= 1 || fromOfflineCopy ? "offline" : "polling",
         stale: true,
       });
       schedule(backoff(failures, 5_000, 60_000));

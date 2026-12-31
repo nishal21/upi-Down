@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, startTransition, useDeferredValue, useMemo, useState } from "react";
+import { memo, startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Star } from "lucide-react";
 import {
   BANK_BY_ID,
@@ -18,6 +18,7 @@ import { useLive } from "@/lib/live";
 import { useWatches } from "@/lib/watches";
 import { cn } from "@/lib/utils";
 import { useBoard, useQuery } from "./board-context";
+import { consumeMyBanksRequest, hasMyBanksRequest } from "@/lib/home-actions";
 import { WatchingIndicator } from "./watch-bank";
 import { SignalPlate, Sparkline, StatusChip } from "./status";
 
@@ -143,9 +144,21 @@ export function Board() {
   const { snapshot } = useLive();
   const { favorites, toggle } = useFavorites();
   const watches = useWatches();
-  const { setOpenBank } = useBoard();
+  const { setOpenBank, setQuery } = useBoard();
   const query = useDeferredValue(useQuery());
   const [tab, setTab] = useState(favorites.length > 0 ? "fav" : "all");
+
+  useEffect(() => {
+    const openFavorites = () => {
+      if (!hasMyBanksRequest()) return;
+      consumeMyBanksRequest();
+      setQuery("");
+      setTab("fav");
+    };
+    openFavorites();
+    window.addEventListener("upidown-my-banks", openFavorites);
+    return () => window.removeEventListener("upidown-my-banks", openFavorites);
+  }, [setQuery]);
 
   const bankMap = useMemo(() => new Map(snapshot?.banks.map((b) => [b.id, b])), [snapshot]);
   const favSet = useMemo(() => new Set(favorites), [favorites]);
@@ -207,7 +220,7 @@ export function Board() {
         <TabsTrigger value="all" className={trigger}>
           <span className="truncate">{t.tabAll}</span>
         </TabsTrigger>
-        <TabsTrigger value="fav" className={trigger}>
+        <TabsTrigger value="fav" data-board-tab="fav" className={trigger}>
           <span className="truncate">{t.tabFav}</span>
           {favorites.length > 0 && <span className="tnum ms-1 opacity-70">{favorites.length}</span>}
         </TabsTrigger>

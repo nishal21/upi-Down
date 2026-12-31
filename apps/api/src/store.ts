@@ -60,7 +60,10 @@ function windowFor(entity: string, nowMinute: number): WindowCounts {
 
 export function record(bankId: string, kind: ReportKind, appId: string | null, at = new Date()) {
   bump(`bank:${bankId}`, kind, at);
-  if (appId) bump(`app:${appId}`, kind, at);
+  if (appId) {
+    bump(`app:${appId}`, kind, at);
+    bump(`pair:${bankId}|${appId}`, kind, at);
+  }
   pending.push({ bankId, appId, kind, at });
   recent.unshift({ bankId, appId: appId ?? undefined, kind, at: at.toISOString() });
   if (recent.length > 20) recent.length = 20;
@@ -106,12 +109,31 @@ function tracked(prefix: "bank" | "app", always: { id: string }[], nowMinute: nu
 
 export function rebuild(degraded: boolean): boolean {
   const nowMinute = minuteOf(new Date());
+  const banks = tracked("bank", BOARD_BANKS, nowMinute);
+  const troubled = new Set(banks.filter((b) => b.status === "down" || b.status === "slow").map((b) => b.id));
+  const bankApps: Record<string, Record<string, number>> = Object.create(null);
+  for (const key of windows.keys()) {
+    if (!key.startsWith("pair:")) continue;
+    const c = windowFor(key, nowMinute);
+    const total = c.failed + c.pending + c.slow;
+    if (total === 0) {
+      windows.delete(key);
+      continue;
+    }
+    const pair = key.slice(5);
+    const split = pair.lastIndexOf("|");
+    const bank = pair.slice(0, split);
+    const app = pair.slice(split + 1);
+    if (!troubled.has(bank)) continue;
+    (bankApps[bank] ??= Object.create(null))[app] = total;
+  }
   const next: StatusSnapshot = {
     updatedAt: new Date().toISOString(),
     degraded,
-    banks: tracked("bank", BOARD_BANKS, nowMinute),
+    banks,
     apps: tracked("app", BOARD_APPS, nowMinute),
     recent: recent.slice(0, 12),
+    bankApps,
   };
   const { updatedAt: _a, ...nextBody } = next;
   const { updatedAt: _b, ...prevBody } = snapshot;
@@ -163,6 +185,9 @@ export async function refreshBaselines() {
 export async function warmStart() {
   for (const r of await recentWindow()) {
     bump(`bank:${r.bankId}`, r.kind as ReportKind, r.at);
-    if (r.appId) bump(`app:${r.appId}`, r.kind as ReportKind, r.at);
+    if (r.appId) {
+      bump(`app:${r.appId}`, r.kind as ReportKind, r.at);
+      bump(`pair:${r.bankId}|${r.appId}`, r.kind as ReportKind, r.at);
+    }
   }
 }

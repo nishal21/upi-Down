@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useBoard } from "./board-context";
 import { StatusChip } from "./status";
 import { WatchingIndicator } from "./watch-bank";
+import { PinnedAlerts } from "./pinned-alerts";
 
 const EDGE: Record<Status, string> = {
   down: "border-s-down bg-down/[0.06]",
@@ -51,6 +52,9 @@ export function FavoritesStrip() {
               </button>
             );
           })}
+      </div>
+      <div className="mt-2">
+        <PinnedAlerts />
       </div>
     </section>
   );

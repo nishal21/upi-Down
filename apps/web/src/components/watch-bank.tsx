@@ -7,6 +7,9 @@ import { bankCopy } from "@/lib/bank-copy";
 import { useT } from "@/lib/i18n";
 import { useLive } from "@/lib/live";
 import { cn } from "@/lib/utils";
+import { notificationPermission } from "@/lib/alerts";
+import { featureCopy } from "@/lib/feature-copy";
+import { isNative } from "@/lib/native";
 import { getWatch, setWatchNotifications, startWatching, stopWatching, useWatches } from "@/lib/watches";
 
 export function WatchBank({ bankId, className }: { bankId: string; className?: string }) {
@@ -27,15 +30,16 @@ export function WatchBank({ bankId, className }: { bankId: string; className?: s
     // Save before asking for permission, so closing the panel cannot lose the choice.
     startWatching(bankId, currentStatus);
     const goal = currentStatus === "down" || currentStatus === "slow" ? "when it recovers" : "if it goes down";
-    toast.success("Watching " + (bank?.short ?? "bank") + ": we will alert you " + goal + " while this tab is open.");
+    toast.success(
+      "Watching " + (bank?.short ?? "bank") + ": we will alert you " + goal + (isNative() ? "." : " while this tab is open."),
+      { description: isNative() ? featureCopy(lang)("nativeLimits") : featureCopy(lang)("webLimits") },
+    );
 
-    if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
-      try {
-        void Promise.resolve(Notification.requestPermission())
-          .then((permission) => setWatchNotifications(bankId, permission === "granted"))
-          .catch(() => {});
-      } catch {}
-    }
+    const since = getWatch(bankId)?.since;
+    void notificationPermission(true).then((permission) => {
+      if (getWatch(bankId)?.since === since) setWatchNotifications(bankId, permission === "granted");
+      if (permission === "denied") toast(featureCopy(lang)("denied"));
+    });
   }
 
   if (!bank) return null;

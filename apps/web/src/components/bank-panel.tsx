@@ -28,6 +28,8 @@ import { HourChart } from "./hour-chart";
 import { STATUS_ICON } from "./status";
 import { Turnstile } from "./turnstile";
 import { WatchBank } from "./watch-bank";
+import { AppHints } from "./app-hints";
+import { ShareStatusImage } from "./share-status-image";
 
 const chip =
   "inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] border border-base-300 px-3.5 text-sm font-medium transition-colors hover:border-base-content/60 aria-pressed:border-base-content aria-pressed:bg-base-content aria-pressed:text-base-100";
@@ -61,6 +63,16 @@ export function BankPanel({ bankId, onPickBank }: { bankId: string; onPickBank?:
   const { snapshot } = useLive();
   const { isFav, toggle } = useFavorites();
   const bank = BANK_BY_ID[bankId];
+
+  useEffect(() => {
+    if (window.location.hash !== "#report") return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById("report");
+      el?.scrollIntoView({ block: "start" });
+      el?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [bankId]);
 
   const [kind, setKind] = useState<ReportKind>("failed");
   const [appId, setAppId] = useState<string | undefined>();
@@ -193,7 +205,7 @@ export function BankPanel({ bankId, onPickBank }: { bankId: string; onPickBank?:
           )}
           <p className="max-w-[58ch] text-[15px] leading-relaxed text-muted-foreground">{body}</p>
           <p className="tnum font-mono text-xs text-muted-foreground">
-            {updated && <span className="whitespace-nowrap">{updated}</span>}
+            {updated && <span>{updated}</span>}
             {updated && meta && <span aria-hidden> · </span>}
             {meta && <span>{meta}</span>}
           </p>
@@ -228,9 +240,11 @@ export function BankPanel({ bankId, onPickBank }: { bankId: string; onPickBank?:
         </dl>
       )}
 
+      <AppHints bankId={bankId} status={status} />
+
       <HourChart hours={live.spark} copy={c} last24Label={t.last24} />
 
-      <div className="border-t border-base-300 pt-5">
+      <div id="report" className="scroll-mt-24 border-t border-base-300 pt-5">
         {verdict ? (
           <div className="flex flex-col gap-4" role="status">
             <div className="flex gap-3 rounded-[4px] border border-base-300 bg-base-200 p-4">
@@ -327,6 +341,7 @@ export function BankPanel({ bankId, onPickBank }: { bankId: string; onPickBank?:
       >
         <Share2 className="size-4" aria-hidden /> {t.shareWa}
       </button>
+      <ShareStatusImage bankId={bankId} status={status} />
 
       <p className="text-xs leading-relaxed text-muted-foreground">{t.disclaimer}</p>
     </div>

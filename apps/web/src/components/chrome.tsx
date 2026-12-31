@@ -5,7 +5,9 @@ import { Languages, Moon, Sun, WifiOff } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LANGS, useT, type Lang } from "@/lib/i18n";
-import { useLive } from "@/lib/live";
+import { refreshLive, useLive } from "@/lib/live";
+import { featureCopy } from "@/lib/feature-copy";
+import { istTime } from "@upi-down/shared";
 import { useTheme } from "@/lib/theme";
 import { IstClock } from "./clock";
 import { PwaInstallButton } from "./pwa-install";
@@ -15,7 +17,7 @@ function Mark() {
   const { snapshot } = useLive();
   const anyDown = snapshot?.banks.some((b) => b.status === "down");
   return (
-    <span aria-hidden="true" className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[3px] bg-base-content font-mono text-[10px] font-extrabold text-base-100">
+    <span aria-hidden="true" className="relative grid h-[3.2em] min-w-[3.2em] shrink-0 place-items-center whitespace-nowrap rounded-[3px] bg-base-content font-mono text-[10px] font-extrabold text-base-100">
       UPI
       <span
         className={`absolute -top-1 -end-1 size-2.5 rounded-full ring-2 ring-base-100 ${anyDown ? "bg-down" : "bg-ok"}`}
@@ -37,8 +39,8 @@ export function Header() {
             UPI Down<span className="text-down">?</span>
           </span>
         </Link>
-        <IstClock className="tnum ms-auto shrink-0 font-mono text-[10px] font-semibold tabular-nums sm:text-sm" />
-        <div className="flex items-center gap-1 sm:ms-1">
+        <IstClock className="tnum ms-auto max-w-full font-mono text-[10px] font-semibold tabular-nums sm:text-sm" />
+        <div className="flex max-w-full flex-wrap items-center gap-1 sm:ms-1">
           <label className="relative flex h-9 items-center rounded-[3px] text-muted-foreground focus-within:text-base-content hover:text-base-content">
             <Languages className="pointer-events-none absolute start-2 size-4" aria-hidden />
             <span className="sr-only">{t.language}</span>
@@ -76,19 +78,41 @@ export function Header() {
 }
 
 export function Banners() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { connection, stale, snapshot } = useLive();
+  const f = featureCopy(lang);
   let text: string | null = null;
-  if (connection === "offline") text = t.offlineBanner;
+  let time = "";
+  if (snapshot) {
+    const date = new Date(snapshot.updatedAt);
+    const day = new Intl.DateTimeFormat(lang === "en" ? "en-IN" : lang + "-IN", {
+      day: "numeric",
+      month: "short",
+      timeZone: "Asia/Kolkata",
+    }).format(date);
+    time = day + ", " + istTime(date) + " IST";
+  }
+  if (connection === "offline") text = snapshot ? f("offline", { time }) : f("offlineNone");
   else if (snapshot?.degraded) text = t.degraded;
-  else if (stale && snapshot) text = t.staleBanner;
+  else if (stale && snapshot && connection !== "connecting") text = f("stale", { time });
   if (!text) return null;
   return (
-    <div role="status" className="border-b border-slow/40 bg-slow/10 text-slow">
-      <p className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 text-sm font-medium">
-        {connection === "offline" && <WifiOff className="size-4 shrink-0" aria-hidden />}
-        {text}
-      </p>
+    <div role="status" className="border-b border-base-300 bg-base-200 text-base-content">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 py-1">
+        <p className="flex min-w-0 flex-1 items-center gap-2 py-1 text-sm font-medium">
+          {connection === "offline" && <WifiOff className="size-4 shrink-0" aria-hidden />}
+          <span>{text}</span>
+        </p>
+        {(connection === "offline" || stale) && (
+          <button
+            type="button"
+            onClick={refreshLive}
+            className="min-h-[44px] rounded-[3px] px-2 text-sm font-semibold underline underline-offset-4"
+          >
+            {f("retry")}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

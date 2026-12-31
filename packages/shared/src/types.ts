@@ -15,6 +15,8 @@ export interface StatusSnapshot {
   banks: EntityStatus[];
   apps: EntityStatus[];
   recent: RecentReport[];
+  /** Report counts by app in the last 15 minutes, for banks that are slow or down. */
+  bankApps?: Record<string, Record<string, number>>;
 }
 
 export interface RecentReport {

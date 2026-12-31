@@ -30,6 +30,8 @@ public class MainActivity extends BridgeActivity {
     SplashScreen splash = SplashScreen.installSplashScreen(this);
     splash.setKeepOnScreenCondition(keepSplash::get);
     EdgeToEdge.enable(this);
+    registerPlugin(UpiDownDevicePlugin.class);
+    registerPlugin(com.capacitorjs.plugins.localnotifications.LocalNotificationsPlugin.class);
     super.onCreate(savedInstanceState);
 
     // Fallback so we never stick on the system splash forever.
@@ -45,5 +47,17 @@ public class MainActivity extends BridgeActivity {
         webView.getSettings().setTextZoom(Math.max(85, Math.min(fontScale, 200)));
       }
     });
+  }
+
+  @Override
+  public void onResume() {
+    super.onResume();
+    StatusStore.foreground = true;
+  }
+
+  @Override
+  public void onPause() {
+    StatusStore.foreground = false;
+    super.onPause();
   }
 }

@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 const BootSplash = dynamic(() => import("./boot-splash").then((m) => m.BootSplash), { ssr: false });
 const Onboarding = dynamic(() => import("./onboarding").then((m) => m.Onboarding), { ssr: false });
 import { SoftBoundary } from "./soft-boundary";
+import { DeviceActions } from "./device-actions";
 import { SwRegister } from "./sw-register";
 import { detectNative, markHtmlNative } from "@/lib/native";
 import { warmLive } from "@/lib/live";
@@ -83,6 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {showSplash ? <BootSplash onDone={onSplashDone} /> : null}
       {bootReady && native && !done && !showSplash ? <Onboarding /> : null}
       <SwRegister />
+      {bootReady && native && done && !showSplash && <DeviceActions />}
       {showChrome ? (
         <SoftBoundary resetKey={done ? "in" : "out"}>{children}</SoftBoundary>
       ) : (

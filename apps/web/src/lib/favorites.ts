@@ -16,6 +16,11 @@ export function pinFavorites(ids: string[]) {
   });
 }
 
+export function readFavorites(): string[] {
+  const value = stored.read();
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
+}
+
 export function useFavorites() {
   const favorites = stored.use();
   return { favorites, toggle, isFav: (id: string) => favorites.includes(id) };

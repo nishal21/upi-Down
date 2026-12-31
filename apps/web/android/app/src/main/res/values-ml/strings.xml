@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_report">My payment failed</string>
+    <string name="shortcut_my_banks">എന്റെ ബാങ്കുകൾ</string>
+    <string name="widget_no_data">സ്റ്റാറ്റസ് ലോഡ് ചെയ്യാൻ UPI Down? തുറക്കുക</string>
+</resources>

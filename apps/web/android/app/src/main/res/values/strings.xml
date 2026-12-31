@@ -4,4 +4,7 @@
     <string name="title_activity_main">UPI Down?</string>
     <string name="package_name">dev.nishal.upidown</string>
     <string name="custom_url_scheme">dev.nishal.upidown</string>
+    <string name="shortcut_report">Report failed payment</string>
+    <string name="shortcut_my_banks">My banks</string>
+    <string name="widget_no_data">Open UPI Down? to load status</string>
 </resources>

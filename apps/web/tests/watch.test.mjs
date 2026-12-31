@@ -141,6 +141,46 @@ test("pinned banks persist across reloads and tabs", () => {
   assert.deepEqual(Array.from(app(storage)("lib/store.ts").createStored("upidown-favorites", []).read()).sort(), saved);
 });
 
+test("pinned bank alerts notify on down and recovery only while enabled", () => {
+  const storage = memoryStorage();
+  const load = app(storage);
+  load("lib/favorites.ts").pinFavorites(["sbi"]);
+  const a = load("lib/alerts.ts");
+  assert.equal(a.checkPinned(snapshot("down")).length, 0);
+  a.setPinnedAlerts(true, snapshot("ok"));
+  assert.equal(a.checkPinned(snapshot("down"))[0].kind, "down");
+  const b = app(storage)("lib/alerts.ts");
+  assert.equal(b.checkPinned(snapshot("down")).length, 0);
+  assert.equal(b.checkPinned(snapshot("unknown")).length, 0);
+  assert.equal(b.checkPinned(snapshot("ok"))[0].kind, "recovered");
+  b.setPinnedAlerts(false, null);
+  assert.equal(b.checkPinned(snapshot("down")).length, 0);
+  storage.setItem("upidown-pinned-baseline", "{broken");
+  const c = app(storage)("lib/alerts.ts");
+  c.pinnedAlerts.set(true);
+  assert.equal(c.checkPinned(snapshot("down")).length, 0);
+});
+
+test("new feature text exists in all 13 languages with matching placeholders", () => {
+  const load = app(memoryStorage());
+  const { LANGS } = load("lib/i18n.ts");
+  const { featureCopy } = load("lib/feature-copy.ts");
+  const source = fs.readFileSync(path.join(web, "src/lib/feature-copy.ts"), "utf8");
+  const first = source.split('"hi":')[0];
+  const keys = Array.from(first.matchAll(/^\s+"([a-zA-Z]+)": "/gm), (m) => m[1]).filter((k) => k !== "en");
+  assert.equal(LANGS.length, 13);
+  assert.ok(keys.length >= 20);
+  for (const { code } of LANGS) {
+    for (const key of keys) {
+      const value = featureCopy(code)(key);
+      const english = featureCopy("en")(key);
+      assert.equal(typeof value, "string", code + " " + key);
+      assert.ok(value.trim(), code + " " + key);
+      assert.deepEqual((value.match(/\{(time|bank|count)\}/g) || []).sort(), (english.match(/\{(time|bank|count)\}/g) || []).sort(), code + " " + key);
+    }
+  }
+});
+
 function findChrome() {
   const candidates = [
     process.env.CHROME_PATH,

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="report"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_report">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.nishal.upidown"
+            android:targetClass="dev.nishal.upidown.MainActivity"
+            android:data="upidown://action/report">
+            <extra android:name="upidown_action" android:value="report" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="my-banks"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_my_banks">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.nishal.upidown"
+            android:targetClass="dev.nishal.upidown.MainActivity"
+            android:data="upidown://action/my-banks">
+            <extra android:name="upidown_action" android:value="my-banks" />
+        </intent>
+    </shortcut>
+</shortcuts>
