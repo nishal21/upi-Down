@@ -148,7 +148,7 @@ html.needs-splash body {
   --color-popover: var(--color-base-200);
   --color-popover-foreground: var(--color-base-content);
   --color-muted: var(--color-base-200);
-  --color-muted-foreground: color-mix(in oklab, var(--color-base-content) 58%, transparent);
+  --color-muted-foreground: color-mix(in oklab, var(--color-base-content) 74%, transparent);
   --color-border: var(--color-base-300);
   --color-input: var(--color-base-300);
   --color-ring: var(--color-base-content);

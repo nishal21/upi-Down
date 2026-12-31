@@ -83,7 +83,7 @@ function TickerItem({ e, onOpen, hidden }: { e: EntityStatus; onOpen: (id: strin
     >
       <StatusDot status={e.status} />
       {BANK_BY_ID[e.id]?.short}
-      {e.total > 0 && <span className="font-medium opacity-70">{e.total}</span>}
+      {e.total > 0 && <span className="font-medium">{e.total}</span>}
     </button>
   );
 }
