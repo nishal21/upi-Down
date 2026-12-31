@@ -9,6 +9,7 @@ import { useLive } from "@/lib/live";
 import { useTheme } from "@/lib/theme";
 import { IstClock } from "./clock";
 import { PwaInstallButton } from "./pwa-install";
+import CopyrightYear from "./copyright-year";
 
 function Mark() {
   const { snapshot } = useLive();
@@ -94,7 +95,7 @@ export function Banners() {
 
 export function Footer() {
   const { t } = useT();
-  const year = new Date().getFullYear();
+  const year = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", year: "numeric" }).format(new Date());
   return (
     <footer className="app-footer mt-16 border-t border-base-300">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-end sm:justify-between">
@@ -102,7 +103,7 @@ export function Footer() {
           <p className="font-medium text-base-content">{t.disclaimer}</p>
           <p className="web-seo">{t.notAffiliated}</p>
           <p className="web-seo pt-1 text-xs">
-            © {year} Nishal K.{" "}
+            © <CopyrightYear initialYear={year} /> Nishal K.{" "}
             <a
               href="https://github.com/nishal21/upi-Down"
               target="_blank"
