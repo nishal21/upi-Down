@@ -30,7 +30,7 @@ export function Header() {
   const { theme, toggle } = useTheme();
   return (
     <header className="app-header sticky top-0 z-40 border-b border-base-300 bg-base-100/95 backdrop-blur-sm supports-[backdrop-filter]:bg-base-100/85">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
+      <div className="header-inner mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1">
         <Link href="/" className="flex min-w-0 shrink items-center gap-2.5" aria-label="UPI Down? home">
           <Mark />
           <span className="hidden min-[400px]:inline truncate font-display text-lg font-extrabold tracking-tight">

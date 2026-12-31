@@ -69,13 +69,43 @@ export async function share(text: string, url: string) {
 }
 
 /** Android back: step back through in-app history (drawer, pages), exit only from the root. */
-export async function bindBackButton() {
-  if (!isNative()) return;
-  const { App } = await import("@capacitor/app");
-  await App.addListener("backButton", ({ canGoBack }) => {
-    if (canGoBack || history.state?.drawer) history.back();
-    else void App.exitApp();
-  });
+let backBound = false;
+
+export async function bindBackButton(): Promise<(() => void) | undefined> {
+  if (!isNative() || backBound) return;
+  backBound = true;
+  try {
+    const { App } = await import("@capacitor/app");
+    const handle = await App.addListener("backButton", ({ canGoBack }) => {
+      if (history.state?.drawer) {
+        history.back();
+        return;
+      }
+      // Close open dialogs and menus before navigating away from the page.
+      const modal = document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]');
+      if (modal) {
+        (document.activeElement ?? document).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        return;
+      }
+      if (canGoBack && window.history.length > 1) {
+        history.back();
+        return;
+      }
+      const path = window.location.pathname;
+      if (path !== "/" && path !== "/index.html") {
+        window.location.assign("/");
+        return;
+      }
+      void App.minimizeApp().catch(() => App.exitApp());
+    });
+    return () => {
+      backBound = false;
+      void handle.remove();
+    };
+  } catch (e) {
+    backBound = false;
+    throw e;
+  }
 }
 
 /**

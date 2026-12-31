@@ -27,7 +27,7 @@ export function NativeBar() {
     <>
       <nav
         aria-label="App navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-base-300 bg-base-100/95 backdrop-blur-sm pb-[max(0.5rem,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] pt-1.5"
+        className="native-nav fixed inset-x-0 bottom-0 z-40 border-t border-base-300 bg-base-100/95 backdrop-blur-sm pb-[max(0.5rem,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))] pt-1.5"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-3">
           <Link

@@ -1,20 +1,40 @@
 "use client";
 
 import { useEffect } from "react";
-import { bindBackButton, ensureNativeSafeArea, isNative, syncStatusBar } from "@/lib/native";
+import { bindBackButton, detectNative, ensureNativeSafeArea, syncStatusBar } from "@/lib/native";
+import { bindSystemTheme } from "@/lib/theme";
 
 export function SwRegister() {
   useEffect(() => {
-    if (isNative()) {
-      ensureNativeSafeArea();
+    const offTheme = bindSystemTheme();
+    let offBack: (() => void) | undefined;
+    let cancelled = false;
+    const onOrientation = () => {
+      try {
+        ensureNativeSafeArea();
+      } catch {}
+    };
+
+    if (detectNative()) {
+      onOrientation();
       const dark = document.documentElement.dataset.theme !== "upidown-light";
       void syncStatusBar(dark ? "dark" : "light");
-      void bindBackButton();
-      return;
+      void bindBackButton()
+        .then((off) => {
+          if (cancelled) off?.();
+          else offBack = off;
+        })
+        .catch(() => {});
+      window.addEventListener("orientationchange", onOrientation);
+    } else if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
     }
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
+    return () => {
+      cancelled = true;
+      offTheme();
+      offBack?.();
+      window.removeEventListener("orientationchange", onOrientation);
+    };
   }, []);
   return null;
 }

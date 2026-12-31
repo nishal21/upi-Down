@@ -126,6 +126,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         {/* Blocking — next/script beforeInteractive is deferred and lets SSR home flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){if(!Object.hasOwn){Object.defineProperty(Object,'hasOwn',{value:function(o,p){return Object.prototype.hasOwnProperty.call(Object(o),p)},writable:true,configurable:true})}" +
+              "var at=function(n){var l=this.length>>>0;n=n?~~Number(n):0;if(n<0)n+=l;return n<0||n>=l?undefined:this[n]};" +
+              "if(!Array.prototype.at){Object.defineProperty(Array.prototype,'at',{value:at,writable:true,configurable:true})}" +
+              "if(!String.prototype.at){Object.defineProperty(String.prototype,'at',{value:function(n){return at.call(String(this),n)},writable:true,configurable:true})}" +
+              "})();",
+          }}
+        />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <WatchProvider>
         <AppShell>

@@ -68,7 +68,12 @@ export function createStored<T>(key: string, fallback: T, firstRun?: () => T) {
     };
   };
 
+  const setTransient = (value: T) => {
+    cache = value;
+    listeners.forEach((l) => l());
+  };
+
   const use = (): T => useSyncExternalStore(subscribe, read, () => fallback);
 
-  return { read, set, use };
+  return { read, set, setTransient, use };
 }

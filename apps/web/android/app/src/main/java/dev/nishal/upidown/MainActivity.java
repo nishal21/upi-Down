@@ -38,7 +38,11 @@ public class MainActivity extends BridgeActivity {
     // JS: window.UpiDownNative.dismissSplash() when Lottie is ready.
     new Handler(Looper.getMainLooper()).post(() -> {
       if (this.bridge != null && this.bridge.getWebView() != null) {
-        this.bridge.getWebView().addJavascriptInterface(new SplashBridge(keepSplash), "UpiDownNative");
+        android.webkit.WebView webView = this.bridge.getWebView();
+        webView.addJavascriptInterface(new SplashBridge(keepSplash), "UpiDownNative");
+        // Respect the phone's font size while keeping the layout usable.
+        int fontScale = Math.round(getResources().getConfiguration().fontScale * 100);
+        webView.getSettings().setTextZoom(Math.max(85, Math.min(fontScale, 200)));
       }
     });
   }

@@ -194,7 +194,7 @@ export function Board() {
     });
 
   const trigger =
-    "h-9 min-w-0 flex-1 rounded-[3px] px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground sm:flex-none sm:px-3";
+    "h-auto min-h-11 min-w-0 flex-1 whitespace-normal rounded-[3px] px-1.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground sm:min-h-9 sm:flex-none sm:px-3 sm:tracking-[0.12em]";
 
   return (
     <Tabs
@@ -203,7 +203,7 @@ export function Board() {
       dir={dir}
       className="gap-4"
     >
-      <TabsList className="h-auto w-full justify-start gap-1 rounded-[4px] border border-base-300 bg-transparent p-1 sm:w-auto">
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-[4px] border border-base-300 bg-transparent p-1 sm:w-auto">
         <TabsTrigger value="all" className={trigger}>
           <span className="truncate">{t.tabAll}</span>
         </TabsTrigger>
