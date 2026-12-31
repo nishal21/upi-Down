@@ -485,3 +485,7 @@ button, a, select, input, summary {
   outline-offset: 2px;
 }
 html.native main { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+
+html {
+  scroll-padding-top: 4.5rem;
+}

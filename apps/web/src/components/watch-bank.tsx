@@ -4,10 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { Bell, BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { BANK_BY_ID, type Status } from "@upi-down/shared";
+import { bankCopy } from "@/lib/bank-copy";
+import { useT } from "@/lib/i18n";
 import { useLive } from "@/lib/live";
+import { cn } from "@/lib/utils";
 
-export function WatchBank({ bankId }: { bankId: string }) {
+export function WatchBank({ bankId, className }: { bankId: string; className?: string }) {
   const { snapshot } = useLive();
+  const { lang } = useT();
+  const c = bankCopy(lang);
   const bank = BANK_BY_ID[bankId];
   const currentStatus: Status = snapshot?.banks.find((b) => b.id === bankId)?.status ?? "unknown";
   const [watching, setWatching] = useState(false);
@@ -53,25 +58,19 @@ export function WatchBank({ bankId }: { bankId: string }) {
 
   if (!bank) return null;
 
-  const label = watching
-    ? "Watching live"
-    : currentStatus === "down" || currentStatus === "slow"
-      ? "Notify when back"
-      : "Watch status";
-
   return (
     <button
       type="button"
       onClick={() => void toggleWatch()}
       aria-pressed={watching}
-      className={
-        watching
-          ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] border border-ok/50 bg-ok/15 px-3.5 text-xs font-semibold text-ok transition-colors"
-          : "inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] border border-base-300 px-3.5 text-xs font-semibold text-base-content transition-colors hover:border-base-content"
-      }
+      className={cn(
+        "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[3px] border px-3.5 text-sm font-semibold transition-colors",
+        watching ? "border-ok/50 bg-ok/10 text-ok" : "border-base-300 text-base-content hover:border-base-content",
+        className,
+      )}
     >
-      {watching ? <BellRing className="size-3.5" aria-hidden /> : <Bell className="size-3.5" aria-hidden />}
-      {label}
+      {watching ? <BellRing className="size-4" aria-hidden /> : <Bell className="size-4" aria-hidden />}
+      {watching ? c.watching : c.watch}
     </button>
   );
 }

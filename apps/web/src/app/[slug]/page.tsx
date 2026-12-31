@@ -109,7 +109,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <li className="text-base-content">{bank.short}</li>
         </ol>
       </nav>
-      <h1 className="mt-3 font-display text-[clamp(2rem,6vw,3.25rem)] font-extrabold leading-[0.95] tracking-[-0.02em] text-balance">
+      <h1 className="mt-3 scroll-mt-20 font-display text-[clamp(2rem,6vw,3.25rem)] font-extrabold leading-[0.95] tracking-[-0.02em] text-balance">
         Is {bank.short} UPI down right now?
       </h1>
       <p id="bank-answer" className="web-seo mt-3 max-w-[55ch] text-[17px] leading-relaxed text-muted-foreground">
