@@ -78,7 +78,7 @@ function TickerItem({ e, onOpen, hidden }: { e: EntityStatus; onOpen: (id: strin
         e.status === "down" && "border-down bg-down text-error-content",
         e.status === "slow" && "border-slow/60 bg-slow/12 text-slow",
         e.status === "ok" && "border-base-300 bg-base-100/70 hover:border-base-content",
-        e.status === "unknown" && "border-dashed border-base-300 bg-base-100/50 text-muted-foreground hover:border-base-content",
+        e.status === "unknown" && "border-base-300 bg-base-200 text-base-content hover:border-base-content",
       )}
     >
       <StatusDot status={e.status} />
@@ -205,10 +205,10 @@ export function Hero() {
               const Icon = STATUS_ICON[s];
               return (
                 <div key={s} className="flex items-center gap-1.5">
-                  <Icon className={cn("size-3.5 shrink-0", TEXT[s])} strokeWidth={2.4} aria-hidden />
+                  {s !== "unknown" && <Icon className={cn("size-3.5 shrink-0", TEXT[s])} strokeWidth={2.4} aria-hidden />}
                   <dt className="sr-only">{t.status[s]}</dt>
                   <dd className={cn("text-xl font-extrabold leading-none", TEXT[s])}>{count(s)}</dd>
-                  <span aria-hidden className="uppercase tracking-[0.12em] text-muted-foreground">
+                  <span aria-hidden className={cn(s === "unknown" ? "font-sans text-sm text-base-content" : "uppercase tracking-[0.12em] text-muted-foreground")}>
                     {t.status[s]}
                   </span>
                 </div>

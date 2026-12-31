@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const as: Dict = {
-  status: { down: "বন্ধ", slow: "লেহেমীয়া", ok: "চলি আছে", unknown: "তথ্য নাই" },
+  status: { down: "বন্ধ", slow: "লেহেমীয়া", ok: "চলি আছে", unknown: "কোনো ৰিপৰ্ট নাই" },
   statusLong: { down: "বন্ধ যেন লাগিছে", slow: "লেহেমীয়া যেন লাগিছে", ok: "ঠিকেই আছে যেন", unknown: "এতিয়ালৈ কোনো ৰিপ'ৰ্ট নাই" },
   kind: { failed: "বিফল হ'ল", pending: "আটকি আছে / পেণ্ডিং", slow: "বহুত লেহেমীয়া" },
   heroOk: "UPI ঠিকেই আছে যেন",
@@ -17,7 +17,7 @@ export const as: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "কোনো ৰিপৰ্ট নাই",
   live: "লাইভ",
   polling: "আপডেট হৈছে",
   offline: "অফলাইন",

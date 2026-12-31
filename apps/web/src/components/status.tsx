@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, CircleDashed, Hourglass, OctagonX, type LucideIcon } from "lucide-react";
+import { CircleCheck, Inbox, Hourglass, OctagonX, type LucideIcon } from "lucide-react";
 import type { Status } from "@upi-down/shared";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -9,7 +9,7 @@ export const STATUS_ICON: Record<Status, LucideIcon> = {
   down: OctagonX,
   slow: Hourglass,
   ok: CircleCheck,
-  unknown: CircleDashed,
+  unknown: Inbox,
 };
 
 export const STATUS_TEXT: Record<Status, string> = {
@@ -30,7 +30,7 @@ const CHIP: Record<Status, string> = {
   down: "border-down/60 bg-down/12 text-down",
   slow: "border-slow/60 bg-slow/12 text-slow",
   ok: "border-ok/50 bg-ok/10 text-ok",
-  unknown: "border-unknown/40 bg-transparent text-unknown",
+  unknown: "border-base-300 bg-base-200 text-base-content",
 };
 
 export function StatusDot({ status, className }: { status: Status; className?: string }) {
@@ -52,10 +52,11 @@ export function StatusChip({ status, className }: { status: Status; className?: 
       className={cn(
         "badge badge-sm h-auto min-h-6 max-w-[9rem] py-0.5 gap-1.5 rounded-[3px] border px-2 font-mono text-[11px] font-semibold uppercase tracking-wider",
         CHIP[safe],
+        safe === "unknown" && "max-w-none whitespace-normal font-sans text-xs font-medium normal-case tracking-normal",
         className,
       )}
     >
-      <Icon className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden />
+      {safe !== "unknown" && <Icon className="size-3.5 shrink-0" strokeWidth={2.4} aria-hidden />}
       <span className="truncate">{t.status[safe]}</span>
     </span>
   );
@@ -72,7 +73,7 @@ export function SignalPlate({ label, status, size = "md" }: { label: string; sta
         status === "down" && "border-down bg-down text-error-content",
         status === "slow" && "border-slow/70 bg-slow/10 text-slow",
         status === "ok" && "border-base-300 bg-base-200 text-base-content",
-        status === "unknown" && "border-dashed border-base-300 bg-transparent text-muted-foreground",
+        status === "unknown" && "border-base-300 bg-base-200 text-base-content",
       )}
       aria-hidden
     >

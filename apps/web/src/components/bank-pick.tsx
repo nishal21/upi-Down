@@ -16,6 +16,7 @@ import { useT } from "@/lib/i18n";
 import { useLive } from "@/lib/live";
 import { useIsNative } from "@/lib/use-native";
 import { SignalPlate, StatusChip } from "./status";
+import { WatchingIndicator } from "./watch-bank";
 
 const MAJOR = BOARD_BANKS.filter((b) => b.tier <= 2).slice(0, 16);
 const QUICK_BANKS = ["sbi", "hdfc", "icici", "axis", "kotak", "pnb"].filter((id) => BANK_BY_ID[id]);
@@ -66,6 +67,7 @@ function BankList({ query, onPick }: { query: string; onPick: (id: string) => vo
             <SignalPlate label={b.short} status={status} />
             <span className="min-w-0">
               <span className="block truncate font-display text-[15px] font-semibold">{b.name}</span>
+              <WatchingIndicator bankId={b.id} />
               <span className="tnum font-mono text-[11px] text-muted-foreground">
                 {b.short}
                 {live && live.total > 0 ? ` · ${live.total} in 15m` : ""}

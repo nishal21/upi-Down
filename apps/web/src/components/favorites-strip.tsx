@@ -7,6 +7,7 @@ import { useLive } from "@/lib/live";
 import { cn } from "@/lib/utils";
 import { useBoard } from "./board-context";
 import { StatusChip } from "./status";
+import { WatchingIndicator } from "./watch-bank";
 
 const EDGE: Record<Status, string> = {
   down: "border-s-down bg-down/[0.06]",
@@ -42,7 +43,8 @@ export function FavoritesStrip() {
                 )}
               >
                 <span className="font-mono text-lg font-extrabold leading-none">{BANK_BY_ID[id].short}</span>
-                <StatusChip status={status} />
+                <StatusChip status={status} className="max-w-full" />
+                <WatchingIndicator bankId={id} />
                 <span className="tnum font-mono text-[11px] text-muted-foreground">
                   {e && e.total > 0 ? t.reportsIn15(e.total) : t.noReportsShort}
                 </span>

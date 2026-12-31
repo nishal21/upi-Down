@@ -11,6 +11,7 @@
     "build:web": "pnpm --filter @upi-down/web build",
     "build:api": "pnpm --filter @upi-down/api build",
     "android": "pnpm build:web && pnpm --filter @upi-down/web cap:sync && pnpm --filter @upi-down/web cap:open",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   }
 }

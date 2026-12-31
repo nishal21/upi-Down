@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const kn: Dict = {
-  status: { down: "ಡೌನ್", slow: "ನಿಧಾನ", ok: "ಚಾಲ್ತಿಯಲ್ಲಿದೆ", unknown: "ಮಾಹಿತಿ ಇಲ್ಲ" },
+  status: { down: "ಡೌನ್", slow: "ನಿಧಾನ", ok: "ಚಾಲ್ತಿಯಲ್ಲಿದೆ", unknown: "ವರದಿಗಳಿಲ್ಲ" },
   statusLong: { down: "ಡೌನ್ ಆದಂತಿದೆ", slow: "ನಿಧಾನವಾದಂತಿದೆ", ok: "ಸರಿಯಾಗಿದೆ ಎನಿಸುತ್ತದೆ", unknown: "ಇನ್ನೂ ವರದಿಗಳಿಲ್ಲ" },
   kind: { failed: "ವಿಫಲವಾಯಿತು", pending: "ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ / ಬಾಕಿ", slow: "ತುಂಬಾ ನಿಧಾನ" },
   heroOk: "UPI ಸರಿಯಾಗಿದೆ ಎನಿಸುತ್ತದೆ",
@@ -17,7 +17,7 @@ export const kn: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "ವರದಿಗಳಿಲ್ಲ",
   live: "ಲೈವ್",
   polling: "ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತಿದೆ",
   offline: "ಆಫ್‌ಲೈನ್",

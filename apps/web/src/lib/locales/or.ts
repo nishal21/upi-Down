@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const or: Dict = {
-  status: { down: "ବନ୍ଦ", slow: "ଧୀର", ok: "ଚାଲୁ", unknown: "ସୂଚନା ନାହିଁ" },
+  status: { down: "ବନ୍ଦ", slow: "ଧୀର", ok: "ଚାଲୁ", unknown: "କୌଣସି ରିପୋର୍ଟ ନାହିଁ" },
   statusLong: { down: "ବନ୍ଦ ଥିବା ପରି ଲାଗୁଛି", slow: "ଧୀର ଥିବା ପରି ଲାଗୁଛି", ok: "ଠିକ୍ ଥିବା ପରି ଲାଗୁଛି", unknown: "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ରିପୋର୍ଟ ନାହିଁ" },
   kind: { failed: "ବିଫଳ ହେଲା", pending: "ଅଟକିଛି / ପେଣ୍ଡିଂ", slow: "ବହୁତ ଧୀର" },
   heroOk: "UPI ଠିକ୍ ଥିବା ପରି ଲାଗୁଛି",
@@ -17,7 +17,7 @@ export const or: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "କୌଣସି ରିପୋର୍ଟ ନାହିଁ",
   live: "ଲାଇଭ୍",
   polling: "ଅପଡେଟ୍ ହେଉଛି",
   offline: "ଅଫଲାଇନ୍",

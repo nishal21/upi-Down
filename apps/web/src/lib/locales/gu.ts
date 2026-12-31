@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const gu: Dict = {
-  status: { down: "બંધ", slow: "ધીમું", ok: "ચાલુ", unknown: "માહિતી નથી" },
+  status: { down: "બંધ", slow: "ધીમું", ok: "ચાલુ", unknown: "કોઈ રિપોર્ટ નથી" },
   statusLong: { down: "બંધ લાગે છે", slow: "ધીમું લાગે છે", ok: "બરાબર લાગે છે", unknown: "હજુ કોઈ રિપોર્ટ નથી" },
   kind: { failed: "નિષ્ફળ", pending: "અટક્યું / પેન્ડિંગ", slow: "ખૂબ ધીમું" },
   heroOk: "UPI બરાબર લાગે છે",
@@ -17,7 +17,7 @@ export const gu: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "કોઈ રિપોર્ટ નથી",
   live: "લાઇવ",
   polling: "અપડેટ થાય છે",
   offline: "ઑફલાઇન",

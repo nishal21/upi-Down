@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const te: Dict = {
-  status: { down: "డౌన్", slow: "నెమ్మది", ok: "పనిచేస్తోంది", unknown: "సమాచారం లేదు" },
+  status: { down: "డౌన్", slow: "నెమ్మది", ok: "పనిచేస్తోంది", unknown: "రిపోర్టులు లేవు" },
   statusLong: { down: "డౌన్ అయినట్లుంది", slow: "నెమ్మదిగా ఉన్నట్లుంది", ok: "బాగానే ఉన్నట్లుంది", unknown: "ఇంకా రిపోర్ట్‌లు లేవు" },
   kind: { failed: "ఫెయిల్ అయింది", pending: "ఆగిపోయింది / పెండింగ్", slow: "చాలా నెమ్మది" },
   heroOk: "UPI బాగానే ఉన్నట్లుంది",
@@ -17,7 +17,7 @@ export const te: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "రిపోర్టులు లేవు",
   live: "లైవ్",
   polling: "అప్‌డేట్ అవుతోంది",
   offline: "ఆఫ్‌లైన్",

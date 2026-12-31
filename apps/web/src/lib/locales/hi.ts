@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const hi: Dict = {
-  status: { down: "डाउन", slow: "धीमा", ok: "चालू", unknown: "जानकारी नहीं" },
+  status: { down: "डाउन", slow: "धीमा", ok: "चालू", unknown: "कोई रिपोर्ट नहीं" },
   statusLong: { down: "डाउन लग रहा है", slow: "धीमा लग रहा है", ok: "ठीक लग रहा है", unknown: "अभी कोई रिपोर्ट नहीं" },
   kind: { failed: "फेल हुआ", pending: "अटका / पेंडिंग", slow: "बहुत धीमा" },
   heroOk: "UPI ठीक लग रहा है",

@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const ml: Dict = {
-  status: { down: "ഡൗൺ", slow: "പതുക്കെ", ok: "പ്രവർത്തിക്കുന്നു", unknown: "വിവരമില്ല" },
+  status: { down: "ഡൗൺ", slow: "പതുക്കെ", ok: "പ്രവർത്തിക്കുന്നു", unknown: "റിപ്പോർട്ടുകളില്ല" },
   statusLong: { down: "ഡൗൺ ആണെന്ന് തോന്നുന്നു", slow: "പതുക്കെയാണെന്ന് തോന്നുന്നു", ok: "ശരിയാണെന്ന് തോന്നുന്നു", unknown: "ഇതുവരെ റിപ്പോർട്ടില്ല" },
   kind: { failed: "പരാജയപ്പെട്ടു", pending: "കുടുങ്ങി / പെൻഡിങ്", slow: "വളരെ പതുക്കെ" },
   heroOk: "UPI ശരിയാണെന്ന് തോന്നുന്നു",
@@ -17,7 +17,7 @@ export const ml: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "റിപ്പോർട്ടുകളില്ല",
   live: "ലൈവ്",
   polling: "അപ്ഡേറ്റ് ചെയ്യുന്നു",
   offline: "ഓഫ്‌ലൈൻ",

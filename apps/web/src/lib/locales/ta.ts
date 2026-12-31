@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const ta: Dict = {
-  status: { down: "முடக்கம்", slow: "மெதுவு", ok: "இயங்குகிறது", unknown: "தகவல் இல்லை" },
+  status: { down: "முடக்கம்", slow: "மெதுவு", ok: "இயங்குகிறது", unknown: "புகார்கள் இல்லை" },
   statusLong: { down: "முடங்கியுள்ளது போல", slow: "மெதுவாக உள்ளது போல", ok: "சரியாக உள்ளது போல", unknown: "இன்னும் புகார் இல்லை" },
   kind: { failed: "தோல்வி", pending: "நிலுவையில்", slow: "மிக மெதுவு" },
   heroOk: "UPI சரியாக உள்ளது",
@@ -17,7 +17,7 @@ export const ta: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "புகார்கள் இல்லை",
   live: "நேரலை",
   polling: "புதுப்பிக்கிறது",
   offline: "இணைப்பில்லை",

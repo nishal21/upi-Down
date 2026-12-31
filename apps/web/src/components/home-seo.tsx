@@ -32,7 +32,7 @@ export function HomeSeo() {
 
       <ol className="mt-8 max-w-[60ch] list-decimal space-y-3 ps-5 text-[15px] leading-relaxed">
         <li>Search your bank or open it from the board above.</li>
-        <li>Read Down, Slow, Working or No info from recent reports.</li>
+        <li>Read Down, Slow, Working or No reports from recent reports.</li>
         <li>If your payment failed, tap report so others see it too.</li>
         <li>If only one app fails, try the same bank in a different UPI app.</li>
       </ol>

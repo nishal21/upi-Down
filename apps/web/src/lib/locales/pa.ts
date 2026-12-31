@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const pa: Dict = {
-  status: { down: "ਬੰਦ", slow: "ਹੌਲੀ", ok: "ਚਾਲੂ", unknown: "ਜਾਣਕਾਰੀ ਨਹੀਂ" },
+  status: { down: "ਬੰਦ", slow: "ਹੌਲੀ", ok: "ਚਾਲੂ", unknown: "ਕੋਈ ਰਿਪੋਰਟ ਨਹੀਂ" },
   statusLong: { down: "ਬੰਦ ਲੱਗਦਾ ਹੈ", slow: "ਹੌਲੀ ਲੱਗਦਾ ਹੈ", ok: "ਠੀਕ ਲੱਗਦਾ ਹੈ", unknown: "ਹਾਲੇ ਕੋਈ ਰਿਪੋਰਟ ਨਹੀਂ" },
   kind: { failed: "ਫੇਲ੍ਹ ਹੋਇਆ", pending: "ਅਟਕਿਆ / ਪੈਂਡਿੰਗ", slow: "ਬਹੁਤ ਹੌਲੀ" },
   heroOk: "UPI ਠੀਕ ਲੱਗਦਾ ਹੈ",
@@ -17,7 +17,7 @@ export const pa: Dict = {
   reportPickHint: "Search or pick a bank, then send the report.",
   undo: "Undo",
   reportedToast: "Reported. Undo if that was a mistake.",
-  noReportsShort: "No reports",
+  noReportsShort: "ਕੋਈ ਰਿਪੋਰਟ ਨਹੀਂ",
   live: "ਲਾਈਵ",
   polling: "ਅੱਪਡੇਟ ਹੋ ਰਿਹਾ",
   offline: "ਆਫ਼ਲਾਈਨ",

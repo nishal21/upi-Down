@@ -1,7 +1,7 @@
 import type { ReportKind, Status, Verdict } from "@upi-down/shared";
 
 export const en = {
-  status: { down: "Down", slow: "Slow", ok: "Working", unknown: "No info" } satisfies Record<Status, string>,
+  status: { down: "Down", slow: "Slow", ok: "Working", unknown: "No reports" } satisfies Record<Status, string>,
   statusLong: {
     down: "looks down",
     slow: "looks slow",

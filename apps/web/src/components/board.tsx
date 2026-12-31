@@ -15,8 +15,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFavorites } from "@/lib/favorites";
 import { useT } from "@/lib/i18n";
 import { useLive } from "@/lib/live";
+import { useWatches } from "@/lib/watches";
 import { cn } from "@/lib/utils";
 import { useBoard, useQuery } from "./board-context";
+import { WatchingIndicator } from "./watch-bank";
 import { SignalPlate, Sparkline, StatusChip } from "./status";
 
 const SEARCH_LIMIT = 10;
@@ -56,6 +58,7 @@ const Row = memo(function Row({
   onFav,
   favAdd,
   favRemove,
+  watched,
   reportsLabel,
 }: {
   entity: EntityStatus;
@@ -66,6 +69,7 @@ const Row = memo(function Row({
   onFav?: (id: string) => void;
   favAdd?: string;
   favRemove?: string;
+  watched?: boolean;
   reportsLabel: string;
 }) {
   const body = (
@@ -76,7 +80,8 @@ const Row = memo(function Row({
           <span className="block line-clamp-2 font-display text-[13px] font-semibold leading-tight sm:truncate sm:text-[15px]">
             {name}
           </span>
-          <span className="tnum block font-mono text-[11px] text-muted-foreground sm:hidden">{reportsLabel}</span>
+          {watched && <WatchingIndicator bankId={entity.id} className="mt-1" />}
+          {reportsLabel && <span className="tnum block font-mono text-[11px] text-muted-foreground sm:hidden">{reportsLabel}</span>}
         </span>
       </span>
       <span className="hidden sm:block">
@@ -137,6 +142,7 @@ export function Board() {
   const { t, dir } = useT();
   const { snapshot } = useLive();
   const { favorites, toggle } = useFavorites();
+  const watches = useWatches();
   const { setOpenBank } = useBoard();
   const query = useDeferredValue(useQuery());
   const [tab, setTab] = useState(favorites.length > 0 ? "fav" : "all");
@@ -178,10 +184,11 @@ export function Board() {
           name={b.name}
           onOpen={setOpenBank}
           fav={favSet.has(e.id)}
+          watched={Object.hasOwn(watches, e.id)}
           onFav={toggle}
           favAdd={t.favAdd}
           favRemove={t.favRemove}
-          reportsLabel={e.total > 0 ? t.reportsIn15(e.total) : t.noReportsShort}
+          reportsLabel={e.total > 0 ? t.reportsIn15(e.total) : ""}
         />
       );
     });
@@ -241,7 +248,7 @@ export function Board() {
               entity={e}
               label={UPI_APP_BY_ID[e.id].short}
               name={UPI_APP_BY_ID[e.id].name}
-              reportsLabel={e.total > 0 ? t.reportsIn15(e.total) : t.noReportsShort}
+              reportsLabel={e.total > 0 ? t.reportsIn15(e.total) : ""}
             />
           ))}
         </TabsContent>

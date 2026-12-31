@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { WatchProvider } from "@/components/watch-provider";
 import {
   Anek_Devanagari,
   Anek_Latin,
@@ -126,6 +127,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Blocking — next/script beforeInteractive is deferred and lets SSR home flash. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <WatchProvider>
         <AppShell>
           <TooltipProvider delayDuration={300}>
             <a
@@ -142,6 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Toaster position="top-center" offset={{ top: "0.75rem" }} mobileOffset={{ top: "0.75rem" }} />
           </TooltipProvider>
         </AppShell>
+        </WatchProvider>
       </body>
     </html>
   );

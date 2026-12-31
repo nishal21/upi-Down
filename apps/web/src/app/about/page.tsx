@@ -7,11 +7,11 @@ import { SITE_NAME, absoluteUrl, ogImages, twitterImages } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "How UPI Down? works: status rules explained",
   description:
-    "How UPI Down? turns anonymous failed-payment reports into Down, Slow, Working or No info for Indian banks. Crowd-sourced, not NPCI official data.",
+    "How UPI Down? turns anonymous failed-payment reports into Down, Slow, Working or No reports for Indian banks. Crowd-sourced, not NPCI official data.",
   alternates: { canonical: "/about/" },
   openGraph: {
     title: "How UPI Down? works",
-    description: "Status rules for Down, Slow, Working and No info from user reports.",
+    description: "Status rules for Down, Slow, Working and No reports from user reports.",
     url: absoluteUrl("/about/"),
     type: "website",
     siteName: SITE_NAME,
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "How UPI Down? works",
-    description: "Status rules for Down, Slow, Working and No info from user reports.",
+    description: "Status rules for Down, Slow, Working and No reports from user reports.",
     images: twitterImages(),
   },
   keywords: ["how to check if upi is down", "upi status explained", "upi down meaning"],
@@ -30,7 +30,7 @@ const rows = [
   ["Down", "text-down", "15+ reports in 15 min, at least 5× the usual for this hour, mostly outright failures."],
   ["Slow", "text-slow", "6+ reports in 15 min and at least 2.5× the usual."],
   ["Working", "text-ok", "Few or no reports, and the bank has had reports before."],
-  ["No info", "text-unknown", "No reports yet. We don't guess."],
+  ["No reports", "text-base-content", "No reports yet. We don't guess."],
 ];
 
 export default function About() {
