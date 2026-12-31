@@ -12,7 +12,9 @@ ss -tlnp | grep -E ':(3020|5442|6390)\b'   # should print nothing
 
 1. Add an `A` record `upidown` → VPS IP, proxied (orange cloud).
 2. SSL/TLS mode: Full (strict). Create an Origin Certificate for `upidown.nishal.dev` and save it on the VPS as `/etc/ssl/cloudflare/upidown.pem` and `.key` (chmod 600).
-3. Cache rule: `upidown.nishal.dev/api/status` → eligible for cache, edge TTL 5s. Bypass cache for `/api/status/stream` and `/api/report`.
+3. Cache: Bypass cache for `/api/*` (or at least `/api/status/stream` and `/api/report`). Do not edge-cache `/api/status` across origins — the Android app uses `https://app.upidown.nishal.dev` and needs CORS `Access-Control-Allow-Origin` for that host.
+4. `deploy/.env` must include both web and app origins:
+   `CORS_ORIGINS=https://upidown.nishal.dev,https://app.upidown.nishal.dev`
 
 ## 2. Code and API
 
