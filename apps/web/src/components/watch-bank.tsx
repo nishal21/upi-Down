@@ -66,8 +66,8 @@ export function WatchBank({ bankId }: { bankId: string }) {
       aria-pressed={watching}
       className={
         watching
-          ? "inline-flex h-9 items-center gap-1.5 rounded-[3px] border border-ok/50 bg-ok/15 px-3 text-xs font-semibold text-ok transition-colors"
-          : "inline-flex h-9 items-center gap-1.5 rounded-[3px] border border-base-300 px-3 text-xs font-semibold text-base-content transition-colors hover:border-base-content"
+          ? "inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] border border-ok/50 bg-ok/15 px-3.5 text-xs font-semibold text-ok transition-colors"
+          : "inline-flex min-h-[44px] items-center gap-1.5 rounded-[3px] border border-base-300 px-3.5 text-xs font-semibold text-base-content transition-colors hover:border-base-content"
       }
     >
       {watching ? <BellRing className="size-3.5" aria-hidden /> : <Bell className="size-3.5" aria-hidden />}

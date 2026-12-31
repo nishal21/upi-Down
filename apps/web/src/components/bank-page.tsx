@@ -13,7 +13,8 @@ const EMPTY_SPARK = Array<number>(24).fill(0);
 export function BankPage({ bankId }: { bankId: string }) {
   const router = useRouter();
   const { snapshot } = useLive();
-  const spark = snapshot?.banks.find((b) => b.id === bankId)?.spark ?? EMPTY_SPARK;
+  const entry = snapshot?.banks.find((b) => b.id === bankId);
+  const spark = entry?.spark ?? EMPTY_SPARK;
 
   return (
     <>
@@ -21,7 +22,7 @@ export function BankPage({ bankId }: { bankId: string }) {
         <WatchBank bankId={bankId} />
       </div>
       <BankPanel bankId={bankId} onPickBank={(id) => router.push(`/${bankSlug(id)}/`)} />
-      <BankHistory bankId={bankId} spark={spark} />
+      <BankHistory bankId={bankId} spark={spark} counts={entry?.counts} />
       <BankEmbed bankId={bankId} />
     </>
   );

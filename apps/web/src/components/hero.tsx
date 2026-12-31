@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BANK_BY_ID, BOARD_BANKS, STATUS_RANK, type EntityStatus, type Status } from "@upi-down/shared";
+import { BANK_BY_ID, BOARD_BANKS, STATUS_RANK, istTime, type EntityStatus, type Status } from "@upi-down/shared";
 import { useT } from "@/lib/i18n";
 import { useLive, type Connection } from "@/lib/live";
 import { cn } from "@/lib/utils";
 import { useBoard } from "./board-context";
 import { minutesAgo } from "./clock";
 import { ReportPicker } from "./report-picker";
-import { StatusDot } from "./status";
+import { STATUS_ICON, StatusDot } from "./status";
 
 const ORDER: Status[] = ["down", "slow", "ok", "unknown"];
 
@@ -19,7 +19,15 @@ const TEXT: Record<Status, string> = {
   unknown: "text-muted-foreground",
 };
 
-function ConnectionPill({ connection, updatedAt }: { connection: Connection; updatedAt?: string }) {
+function ConnectionPill({
+  connection,
+  updatedAt,
+  total15m,
+}: {
+  connection: Connection;
+  updatedAt?: string;
+  total15m?: number;
+}) {
   const { t } = useT();
   // Hide "connecting" for a beat so cold start doesn't flash it under the headline.
   const [showConnecting, setShowConnecting] = useState(false);
@@ -32,16 +40,29 @@ function ConnectionPill({ connection, updatedAt }: { connection: Connection; upd
     return () => window.clearTimeout(id);
   }, [connection]);
 
-  if (connection === "connecting" && !showConnecting) {
-    return <span className="inline-block h-4" aria-hidden />;
+  if (connection === "connecting" && !showConnecting && !updatedAt) {
+    return <span className="inline-block h-4 w-44 animate-pulse rounded-[2px] bg-base-300/60" aria-hidden />;
   }
 
   const label = { live: t.live, polling: t.polling, offline: t.offline, connecting: t.connecting }[connection];
+  const updatedLabel = updatedAt
+    ? connection === "offline"
+      ? `Last updated ${minutesAgo(updatedAt)}m ago`
+      : `Updated ${istTime(new Date(updatedAt))} IST`
+    : null;
+
   return (
-    <span className="tnum inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-      <StatusDot status={connection === "live" ? "ok" : connection === "offline" ? "down" : "unknown"} />
-      {label}
-      {updatedAt && connection !== "live" && <span>· {minutesAgo(updatedAt)}m</span>}
+    <span className="tnum inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5">
+        <StatusDot status={connection === "live" ? "ok" : connection === "offline" ? "down" : "unknown"} />
+        <span className="font-semibold text-base-content/90">{label}</span>
+      </span>
+      {updatedLabel && <span>· {updatedLabel}</span>}
+      {typeof total15m === "number" && (
+        <span>
+          · {total15m} {total15m === 1 ? "report" : "reports"} in 15m
+        </span>
+      )}
     </span>
   );
 }
@@ -111,6 +132,7 @@ export function Hero() {
   }, [snapshot]);
 
   const count = (s: Status) => board.filter((b) => b.status === s).length;
+  const total15m = useMemo(() => (snapshot ? snapshot.banks.reduce((sum, b) => sum + b.total, 0) : undefined), [snapshot]);
   const down = board.filter((b) => b.status === "down");
   const slow = board.filter((b) => b.status === "slow");
   const quiet = snapshot !== null && board.every((b) => b.total === 0);
@@ -153,7 +175,7 @@ export function Hero() {
       </div>
 
       <div className="relative mx-auto max-w-6xl px-4">
-        <ConnectionPill connection={connection} updatedAt={snapshot?.updatedAt} />
+        <ConnectionPill connection={connection} updatedAt={snapshot?.updatedAt} total15m={total15m} />
         <h1 className="mt-4 max-w-[20ch] font-display text-[clamp(1.05rem,2.8vw,1.35rem)] font-bold tracking-tight text-muted-foreground">
           Is UPI down right now?
         </h1>
@@ -177,18 +199,28 @@ export function Hero() {
           {t.reportCta}
         </button>
 
-        {snapshot && (
+        {snapshot ? (
           <dl className="tnum mt-6 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[12px]">
-            {ORDER.filter((s) => count(s) > 0).map((s) => (
-              <div key={s} className="flex items-baseline gap-1.5">
-                <dt className="sr-only">{t.status[s]}</dt>
-                <dd className={cn("text-xl font-extrabold leading-none", TEXT[s])}>{count(s)}</dd>
-                <span aria-hidden className="uppercase tracking-[0.12em] text-muted-foreground">
-                  {t.status[s]}
-                </span>
-              </div>
-            ))}
+            {ORDER.filter((s) => count(s) > 0).map((s) => {
+              const Icon = STATUS_ICON[s];
+              return (
+                <div key={s} className="flex items-center gap-1.5">
+                  <Icon className={cn("size-3.5 shrink-0", TEXT[s])} strokeWidth={2.4} aria-hidden />
+                  <dt className="sr-only">{t.status[s]}</dt>
+                  <dd className={cn("text-xl font-extrabold leading-none", TEXT[s])}>{count(s)}</dd>
+                  <span aria-hidden className="uppercase tracking-[0.12em] text-muted-foreground">
+                    {t.status[s]}
+                  </span>
+                </div>
+              );
+            })}
           </dl>
+        ) : (
+          <div className="mt-6 flex flex-wrap gap-4" aria-hidden>
+            <span className="h-6 w-20 animate-pulse rounded-[3px] bg-base-300/60" />
+            <span className="h-6 w-24 animate-pulse rounded-[3px] bg-base-300/60" />
+            <span className="h-6 w-20 animate-pulse rounded-[3px] bg-base-300/60" />
+          </div>
         )}
       </div>
 

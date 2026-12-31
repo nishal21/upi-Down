@@ -25,7 +25,15 @@ function formatHourSlot(indexFromOldest: number): string {
   return `${hr12} ${suffix} IST`;
 }
 
-export function BankHistory({ bankId, spark }: { bankId: string; spark: number[] }) {
+export function BankHistory({
+  bankId,
+  spark,
+  counts,
+}: {
+  bankId: string;
+  spark: number[];
+  counts?: { failed: number; pending: number; slow: number };
+}) {
   const [history, setHistory] = useState<HistoryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedHour, setSelectedHour] = useState<number | null>(null);
@@ -48,10 +56,30 @@ export function BankHistory({ bankId, spark }: { bankId: string; spark: number[]
   }, [bankId]);
 
   const hours = history?.hours24?.length === 24 ? history.hours24 : spark;
-  const maxHour = Math.max(1, ...hours);
+  const peakVal = Math.max(0, ...hours);
+  const peakIdx = hours.lastIndexOf(peakVal);
+  const maxHour = Math.max(1, peakVal);
   const total24h = hours.reduce((a, b) => a + b, 0);
   const days = history?.days ?? [];
   const total7d = days.reduce((a, d) => a + d.total, 0);
+
+  let dominantKind = "";
+  if (counts) {
+    const { failed, pending, slow } = counts;
+    const sum = failed + pending + slow;
+    if (sum > 0) {
+      if (failed >= pending && failed >= slow) dominantKind = ", mostly payment failures";
+      else if (pending >= failed && pending >= slow) dominantKind = ", mostly stuck or pending";
+      else dominantKind = ", mostly slow payments";
+    }
+  }
+
+  const plainSummary =
+    total24h === 0
+      ? "No failed payment reports in the last 24 hours."
+      : peakVal >= 3
+        ? `Reports peaked at ${formatHourSlot(peakIdx)} (${peakVal} reports)${dominantKind}.`
+        : `${total24h} isolated ${total24h === 1 ? "report" : "reports"} in the last 24 hours${dominantKind}.`;
 
   return (
     <section className="mt-8 rounded-[4px] border border-base-300 bg-base-200/30 p-4" aria-labelledby="history-heading">
@@ -65,6 +93,8 @@ export function BankHistory({ bankId, spark }: { bankId: string; spark: number[]
             : `Last 24h: ${total24h} report${total24h === 1 ? "" : "s"}`}
         </span>
       </div>
+
+      <p className="mt-2 text-sm text-base-content">{plainSummary}</p>
 
       <div
         className="mt-3 flex h-20 items-end gap-[3px]"

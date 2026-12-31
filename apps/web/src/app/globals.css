@@ -472,3 +472,16 @@ html[dir="rtl"] :is(.tnum, .font-mono) {
     opacity: 0.7;
   }
 }
+
+/* Craft touch & focus polish */
+button, a, select, input, summary {
+  touch-action: manipulation;
+}
+[role="dialog"] {
+  overscroll-behavior: contain;
+}
+:where(button, a, input, select, summary):focus-visible {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: 2px;
+}
+html.native main { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
