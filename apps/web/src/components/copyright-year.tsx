@@ -1,13 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export default function CopyrightYear({ initialYear }: { initialYear: string }) {
-  const [year, setYear] = useState(initialYear);
+  const ref = useRef<HTMLSpanElement>(null);
 
+  // Update the DOM directly because hydration can retain the text from an older build.
   useEffect(() => {
-    setYear(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", year: "numeric" }).format(new Date()));
-  }, []);
+    const update = () => {
+      if (ref.current) {
+        ref.current.textContent = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kolkata",
+          year: "numeric",
+        }).format(new Date());
+      }
+    };
+    update();
+    window.addEventListener("pageshow", update);
+    return () => window.removeEventListener("pageshow", update);
+  });
 
-  return <span suppressHydrationWarning>{year}</span>;
+  return (
+    <span ref={ref} suppressHydrationWarning>
+      {initialYear}
+    </span>
+  );
 }
