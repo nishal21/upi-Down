@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NPCI_SYNCED_AT } from "@upi-down/shared";
 import { BackHome } from "@/components/back-home";
+import { SupportInlineNote } from "@/components/support-card";
 import { SITE_NAME, absoluteUrl, ogImages, twitterImages } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -76,6 +77,8 @@ export default function About() {
         Every status here comes from people reporting failed payments. None of it comes from NPCI, a bank or a UPI app,
         and it can be wrong. Use it to decide whether to try another bank or wait.
       </p>
+
+      <SupportInlineNote />
 
       <section className="mt-12 border-t border-base-300 pt-8" aria-labelledby="made-by">
         <h2 id="made-by" className="font-display text-2xl font-bold">

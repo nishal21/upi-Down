@@ -8,6 +8,7 @@ import { LANGS, useT, type Lang } from "@/lib/i18n";
 import { useLive } from "@/lib/live";
 import { useTheme } from "@/lib/theme";
 import { IstClock } from "./clock";
+import { PwaInstallButton } from "./pwa-install";
 
 function Mark() {
   const { snapshot } = useLive();
@@ -119,6 +120,10 @@ export function Footer() {
           <Link href="/privacy/" className="hover:text-base-content">
             {t.privacy}
           </Link>
+          <Link href="/support/" className="web-seo hover:text-base-content">
+            Support
+          </Link>
+          <PwaInstallButton />
           <a
             href="https://github.com/nishal21/upi-Down"
             target="_blank"

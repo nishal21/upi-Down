@@ -7,11 +7,11 @@ import {
   UPI_APP_BY_ID,
   verdict,
   type ApiError,
-  type ReportBody,
+  type ReportBody, type Status,
   type ReportResult,
 } from "@upi-down/shared";
 import { config } from "./config";
-import { migrate, purge, sql } from "./db";
+import { bankHistory, migrate, purge, sql } from "./db";
 import { isDegraded, rateLimit, redis } from "./redis";
 import {
   appStatus,
@@ -75,6 +75,71 @@ async function verifyTurnstile(token: string | undefined, ip: string): Promise<b
 }
 
 app.get("/api/healthz", async () => ({ ok: true, sse: sseClients.size, degraded, banks: getSnapshot().banks.length }));
+
+const BADGE_META: Record<Status, { label: string; color: string }> = {
+  ok: { label: "WORKING", color: "#1d8a4e" },
+  slow: { label: "SLOW", color: "#b7791f" },
+  down: { label: "DOWN", color: "#c52b17" },
+  unknown: { label: "NO INFO", color: "#525852" },
+};
+
+function escapeXml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function renderBadgeSvg(left: string, right: string, color: string): string {
+  const lw = Math.max(54, left.length * 6.8 + 16);
+  const rw = Math.max(58, right.length * 6.8 + 16);
+  const w = Math.round(lw + rw);
+  const lx = Math.round(lw / 2);
+  const rx = Math.round(lw + rw / 2);
+  const l = escapeXml(left);
+  const r = escapeXml(right);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="22" role="img" aria-label="${l}: ${r}">
+  <title>${l}: ${r}</title>
+  <clipPath id="r"><rect width="${w}" height="22" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="${Math.round(lw)}" height="22" fill="#181b16"/>
+    <rect x="${Math.round(lw)}" width="${Math.round(rw)}" height="22" fill="${color}"/>
+  </g>
+  <g fill="#f3f6f2" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">
+    <text x="${lx}" y="15">${l}</text>
+    <text x="${rx}" y="15">${r}</text>
+  </g>
+</svg>`;
+}
+
+app.get<{ Params: { slug: string } }>("/api/badge/:slug", async (req, reply) => {
+  const bankId = req.params.slug.replace(/\.svg$/i, "");
+  const bank = BANK_BY_ID[bankId];
+  if (!bank) return reply.code(404).type("text/plain").send("unknown bank");
+  const entry = getSnapshot().banks.find((b) => b.id === bankId);
+  const meta = BADGE_META[entry?.status ?? "unknown"];
+  const svg = renderBadgeSvg(`${bank.short} UPI`, meta.label, meta.color);
+  return reply
+    .header("content-type", "image/svg+xml; charset=utf-8")
+    .header("cache-control", "public, max-age=30")
+    .header("access-control-allow-origin", "*")
+    .send(svg);
+});
+
+app.get<{ Params: { bankId: string } }>("/api/history/:bankId", async (req, reply) => {
+  const { bankId } = req.params;
+  if (!BANK_BY_ID[bankId]) return reply.code(404).send({ ok: false, error: "bad_input" });
+  reply.header("cache-control", "public, max-age=60");
+  try {
+    return await bankHistory(bankId);
+  } catch (err) {
+    app.log.warn({ err, bankId }, "history query failed");
+    const nowIstMs = Date.now() + 330 * 60_000;
+    const days = Array.from({ length: 7 }, (_, i) => ({
+      date: new Date(nowIstMs - (6 - i) * 86_400_000).toISOString().slice(0, 10),
+      total: 0,
+    }));
+    const entry = getSnapshot().banks.find((b) => b.id === bankId);
+    return { bankId, days, hours24: entry?.spark ?? Array<number>(24).fill(0) };
+  }
+});
 
 app.get("/api/status", async (_req, reply) => {
   reply.header("cache-control", "public, max-age=5, stale-while-revalidate=25");

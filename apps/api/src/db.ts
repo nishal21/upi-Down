@@ -107,3 +107,44 @@ export async function purge(): Promise<void> {
   await sql`DELETE FROM reports WHERE created_at < now() - interval '30 days'`;
   await sql`DELETE FROM hourly_counts WHERE hour < now() - interval '400 days'`;
 }
+
+export interface BankHistoryResult {
+  bankId: string;
+  days: { date: string; total: number }[];
+  hours24: number[];
+}
+
+/** Real 7-day daily report counts + 24h hourly buckets from hourly_counts. */
+export async function bankHistory(bankId: string): Promise<BankHistoryResult> {
+  const entity = `bank:${bankId}`;
+  const [dayRows, hourRows] = await Promise.all([
+    sql<{ day: string; total: number }[]>`
+      SELECT to_char((hour AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD') AS day,
+             coalesce(sum(count), 0)::int AS total
+      FROM hourly_counts
+      WHERE entity = ${entity}
+        AND hour >= date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata' - interval '6 days'
+      GROUP BY 1
+      ORDER BY 1 ASC`,
+    sql<{ idx: number; count: number }[]>`
+      SELECT (23 - floor(extract(epoch FROM date_trunc('hour', now()) - hour) / 3600))::int AS idx,
+             count::int AS count
+      FROM hourly_counts
+      WHERE entity = ${entity}
+        AND hour > date_trunc('hour', now()) - interval '24 hours'`,
+  ]);
+
+  const byDay = new Map(dayRows.map((r) => [r.day, r.total]));
+  const days: { date: string; total: number }[] = [];
+  const nowIstMs = Date.now() + 330 * 60_000;
+  for (let offset = 6; offset >= 0; offset--) {
+    const d = new Date(nowIstMs - offset * 86_400_000).toISOString().slice(0, 10);
+    days.push({ date: d, total: byDay.get(d) ?? 0 });
+  }
+
+  const hours24 = Array<number>(24).fill(0);
+  for (const r of hourRows) {
+    if (r.idx >= 0 && r.idx <= 23) hours24[r.idx] = r.count;
+  }
+  return { bankId, days, hours24 };
+}
