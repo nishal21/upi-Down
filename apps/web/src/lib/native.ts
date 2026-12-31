@@ -31,21 +31,31 @@ export function markHtmlNative() {
 }
 
 export async function haptic(kind: "tap" | "success" | "warn" = "tap") {
-  if (isNative()) {
-    const { Haptics, ImpactStyle, NotificationType } = await import("@capacitor/haptics");
-    if (kind === "tap") await Haptics.impact({ style: ImpactStyle.Medium });
-    else await Haptics.notification({ type: kind === "success" ? NotificationType.Success : NotificationType.Warning });
-    return;
+  try {
+    if (isNative()) {
+      const { Haptics, ImpactStyle, NotificationType } = await import("@capacitor/haptics");
+      if (kind === "tap") await Haptics.impact({ style: ImpactStyle.Medium });
+      else await Haptics.notification({ type: kind === "success" ? NotificationType.Success : NotificationType.Warning });
+      return;
+    }
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(kind === "tap" ? 12 : [10, 40, 18]);
+    }
+  } catch {
+    // Haptics are optional on devices without a vibration motor or permission.
   }
-  navigator.vibrate?.(kind === "tap" ? 12 : [10, 40, 18]);
 }
 
 /** Native share sheet in the app, Web Share on phones, WhatsApp link everywhere else. */
 export async function share(text: string, url: string) {
   if (isNative()) {
-    const { Share } = await import("@capacitor/share");
-    await Share.share({ text, url, dialogTitle: "Share UPI status" });
-    return;
+    try {
+      const { Share } = await import("@capacitor/share");
+      await Share.share({ text, url, dialogTitle: "Share UPI status" });
+      return;
+    } catch (e) {
+      if (/cancel/i.test(String((e as Error)?.message ?? e))) return;
+    }
   }
   if (navigator.share) {
     try {

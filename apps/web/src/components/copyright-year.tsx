@@ -18,7 +18,7 @@ export default function CopyrightYear({ initialYear }: { initialYear: string }) 
     update();
     window.addEventListener("pageshow", update);
     return () => window.removeEventListener("pageshow", update);
-  });
+  }, []);
 
   return (
     <span ref={ref} suppressHydrationWarning>

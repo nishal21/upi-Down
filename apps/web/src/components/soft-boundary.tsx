@@ -58,9 +58,6 @@ export class SoftBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.error && this.state.tries > 2) {
-      if (detectNative()) {
-        return <div className="min-h-dvh bg-[#0f110e]" aria-busy aria-hidden />;
-      }
       return (
         <div className="mx-auto max-w-6xl px-4">
           <ErrorScreen code="ERR" onRetry={() => this.setState({ error: null, tries: 0 })} />

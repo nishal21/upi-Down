@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/config";
+import { fetchWithTimeout } from "@/lib/live";
 import { bankCopy } from "@/lib/bank-copy";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -28,18 +29,27 @@ export function BankHistory({ bankId }: { bankId: string }) {
 
   useEffect(() => {
     let active = true;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     setLoading(true);
-    fetch(`${API_URL}/api/history/${encodeURIComponent(bankId)}`)
+    setFailed(false);
+    setHistory(null);
+    fetchWithTimeout(`${API_URL}/api/history/${encodeURIComponent(bankId)}`, { signal: controller?.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((data: HistoryData | null) => {
         if (!active) return;
-        if (data && Array.isArray(data.days)) setHistory(data);
+        if (
+          data &&
+          Array.isArray(data.days) &&
+          data.days.every((d) => d && typeof d.date === "string" && typeof d.total === "number" && Number.isFinite(d.total))
+        )
+          setHistory(data);
         else setFailed(true);
       })
       .catch(() => active && setFailed(true))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
+      controller?.abort();
     };
   }, [bankId]);
 

@@ -12,13 +12,14 @@ function nativeAutoReloadPending(): boolean {
     sessionStorage.setItem("upidown-hard-reload", "1");
     return true;
   } catch {
-    return true;
+    return false;
   }
 }
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const acted = useRef(false);
-  const blankNative = useRef(nativeAutoReloadPending());
+  const blankNative = useRef<boolean | null>(null);
+  if (blankNative.current === null) blankNative.current = nativeAutoReloadPending();
 
   useEffect(() => {
     console.error(error);
@@ -28,10 +29,8 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     if (acted.current) return;
     acted.current = true;
 
-    if (!detectNative()) {
-      const t = window.setTimeout(() => reset(), 120);
-      return () => window.clearTimeout(t);
-    }
+    // Web users get the error screen with a retry button instead of an automatic retry loop.
+    if (!detectNative()) return;
 
     if (!blankNative.current) return;
 

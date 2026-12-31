@@ -43,6 +43,47 @@ function clientIp(req: { headers: Record<string, unknown>; ip: string }): string
   return String(req.headers["x-real-ip"] ?? req.ip);
 }
 
+// Small in-memory limiter for requests that fail validation or arrive in bursts.
+const readHits = new Map<string, { count: number; reset: number }>();
+function allow(key: string, max: number, windowMs = 60_000): boolean {
+  const now = Date.now();
+  const hit = readHits.get(key);
+  if (!hit || hit.reset <= now) {
+    if (readHits.size >= 20_000) {
+      for (const [k, v] of readHits) if (v.reset <= now) readHits.delete(k);
+      if (readHits.size >= 20_000) {
+        const first = readHits.keys().next().value;
+        if (first !== undefined) readHits.delete(first);
+      }
+    }
+    readHits.set(key, { count: 1, reset: now + windowMs });
+    return true;
+  }
+  hit.count += 1;
+  return hit.count <= max;
+}
+
+const knownBank = (id: unknown): id is string => typeof id === "string" && Object.prototype.hasOwnProperty.call(BANK_BY_ID, id);
+
+app.addHook("onRequest", async (req, reply) => {
+  if (req.method === "OPTIONS" || req.url === "/api/healthz") return;
+  const isWrite = req.method === "POST";
+  const ip = clientIp(req as unknown as { headers: Record<string, unknown>; ip: string });
+  if (!allow((isWrite ? "write:" : "read:") + ip, isWrite ? 60 : 600)) {
+    reply.header("retry-after", "60");
+    return reply.code(429).send({ ok: false, error: "rate_limited", retryAfter: 60 } satisfies ApiError);
+  }
+});
+
+app.setErrorHandler((error, req, reply) => {
+  const statusCode = (error as { statusCode?: number }).statusCode;
+  if (statusCode && statusCode >= 400 && statusCode < 500) {
+    return reply.code(statusCode).send({ ok: false, error: "invalid" } satisfies ApiError);
+  }
+  req.log.error(error);
+  return reply.code(500).send({ ok: false, error: "server" } satisfies ApiError);
+});
+
 async function verifyTurnstile(token: string | undefined, ip: string): Promise<boolean> {
   if (!config.turnstileSecret) return true;
   if (typeof token !== "string" || token.length === 0 || token.length > 2048) return false;
@@ -80,7 +121,7 @@ const BADGE_META: Record<Status, { label: string; color: string }> = {
   ok: { label: "WORKING", color: "#1d8a4e" },
   slow: { label: "SLOW", color: "#b7791f" },
   down: { label: "DOWN", color: "#c52b17" },
-  unknown: { label: "NO INFO", color: "#525852" },
+  unknown: { label: "NO REPORTS", color: "#525852" },
 };
 
 function escapeXml(s: string): string {
@@ -111,7 +152,7 @@ function renderBadgeSvg(left: string, right: string, color: string): string {
 
 app.get<{ Params: { slug: string } }>("/api/badge/:slug", async (req, reply) => {
   const bankId = req.params.slug.replace(/\.svg$/i, "");
-  const bank = BANK_BY_ID[bankId];
+  const bank = knownBank(bankId) ? BANK_BY_ID[bankId] : undefined;
   if (!bank) return reply.code(404).type("text/plain").send("unknown bank");
   const entry = getSnapshot().banks.find((b) => b.id === bankId);
   const meta = BADGE_META[entry?.status ?? "unknown"];
@@ -125,10 +166,11 @@ app.get<{ Params: { slug: string } }>("/api/badge/:slug", async (req, reply) => 
 
 app.get<{ Params: { bankId: string } }>("/api/history/:bankId", async (req, reply) => {
   const { bankId } = req.params;
-  if (!BANK_BY_ID[bankId]) return reply.code(404).send({ ok: false, error: "bad_input" });
-  reply.header("cache-control", "public, max-age=60");
+  if (!knownBank(bankId)) return reply.code(404).send({ ok: false, error: "bad_input" });
   try {
-    return await bankHistory(bankId);
+    const history = await bankHistory(bankId);
+    reply.header("cache-control", "public, max-age=60, stale-while-revalidate=300");
+    return history;
   } catch (err) {
     app.log.warn({ err, bankId }, "history query failed");
     const nowIstMs = Date.now() + 330 * 60_000;
@@ -164,7 +206,10 @@ app.get("/api/status/stream", (req, reply) => {
   });
   res.write(`retry: 10000\nevent: status\ndata: ${getSnapshotJson()}\n\n`);
   sseClients.add(res);
-  req.raw.on("close", () => sseClients.delete(res));
+  const cleanup = () => sseClients.delete(res);
+  req.raw.on("close", cleanup);
+  res.on("close", cleanup);
+  res.on("error", cleanup);
   reply.hijack();
 });
 
@@ -172,13 +217,16 @@ app.post<{ Body: ReportBody }>("/api/report", async (req, reply) => {
   const b = req.body;
   if (
     !b ||
-    typeof b.bankId !== "string" ||
-    !BANK_BY_ID[b.bankId] ||
+    typeof b !== "object" ||
+    Array.isArray(b) ||
+    !knownBank(b.bankId) ||
     !REPORT_KINDS.includes(b.kind) ||
     typeof b.deviceId !== "string" ||
     b.deviceId.length < 8 ||
     b.deviceId.length > 64 ||
-    (b.appId !== undefined && !UPI_APP_BY_ID[b.appId])
+    (b.appId !== undefined &&
+      (typeof b.appId !== "string" || !Object.prototype.hasOwnProperty.call(UPI_APP_BY_ID, b.appId))) ||
+    (b.turnstileToken !== undefined && (typeof b.turnstileToken !== "string" || b.turnstileToken.length > 2048))
   ) {
     return reply.code(400).send({ ok: false, error: "invalid" } satisfies ApiError);
   }
@@ -210,6 +258,12 @@ function safeWrite(res: ServerResponse, chunk: string) {
     return;
   }
   try {
+    // Drop clients that cannot keep up instead of buffering without limit.
+    if (res.writableLength > 1_000_000) {
+      sseClients.delete(res);
+      res.destroy();
+      return;
+    }
     res.write(chunk);
   } catch {
     sseClients.delete(res);
@@ -222,11 +276,16 @@ function broadcast() {
 }
 
 function every(ms: number, fn: () => Promise<unknown> | unknown) {
+  let running = false;
   const run = async () => {
+    if (running) return;
+    running = true;
     try {
       await fn();
     } catch (err) {
       app.log.error(err);
+    } finally {
+      running = false;
     }
   };
   setInterval(run, ms).unref();
@@ -240,13 +299,20 @@ rebuild(false);
 every(5_000, async () => {
   await flushPending();
   degraded = await isDegraded();
-  if (degraded) for (const res of sseClients) res.end();
+  if (degraded) {
+    for (const res of sseClients) res.end();
+    sseClients.clear();
+  }
   if (rebuild(degraded)) broadcast();
 });
 every(25_000, () => {
   for (const res of sseClients) safeWrite(res, ": ping\n\n");
 });
-every(60_000, refreshSparks);
+every(60_000, async () => {
+  const now = Date.now();
+  for (const [k, v] of readHits) if (v.reset <= now) readHits.delete(k);
+  await refreshSparks();
+});
 every(10 * 60_000, refreshBaselines);
 every(6 * 60 * 60_000, purge);
 

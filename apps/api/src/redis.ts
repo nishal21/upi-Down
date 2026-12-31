@@ -7,7 +7,9 @@ async function connect(): Promise<Redis> {
     const { default: RedisMock } = await import("ioredis-mock");
     return new RedisMock() as unknown as Redis;
   }
-  return new Redis(config.redisUrl, { maxRetriesPerRequest: 2 });
+  const client = new Redis(config.redisUrl, { maxRetriesPerRequest: 2, connectTimeout: 10_000 });
+  client.on("error", (err) => console.warn("redis error:", err.message));
+  return client;
 }
 
 export const redis = await connect();

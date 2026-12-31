@@ -132,15 +132,24 @@ export function appStatus(appId: string): EntityStatus {
   return entityStatus(`app:${appId}`, appId, minuteOf(new Date()));
 }
 
-export async function flushPending(): Promise<void> {
-  if (pending.length === 0) return;
-  const batch = pending.splice(0, pending.length);
-  try {
-    await flush(batch);
-  } catch (err) {
-    pending.unshift(...batch.slice(-5000));
-    throw err;
-  }
+let flushing: Promise<void> | null = null;
+
+export function flushPending(): Promise<void> {
+  if (flushing) return flushing;
+  if (pending.length === 0) return Promise.resolve();
+  flushing = (async () => {
+    const batch = pending.splice(0, pending.length);
+    try {
+      await flush(batch);
+    } catch (err) {
+      pending.unshift(...batch);
+      if (pending.length > 10_000) pending.splice(0, pending.length - 10_000);
+      throw err;
+    }
+  })().finally(() => {
+    flushing = null;
+  });
+  return flushing;
 }
 
 export async function refreshSparks() {

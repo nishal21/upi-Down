@@ -5,7 +5,6 @@ import { ArrowLeft, RotateCw, Search } from "lucide-react";
 import { BANKS } from "@upi-down/shared";
 import { bankSlug } from "@/lib/config";
 import { useT } from "@/lib/i18n";
-import { detectNative } from "@/lib/native";
 import { cn } from "@/lib/utils";
 
 const MAJOR = BANKS.filter((b) => b.tier <= 2).slice(0, 16);

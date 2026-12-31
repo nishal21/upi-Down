@@ -44,12 +44,19 @@ const loaded = new Map<Lang, Dict>([
 const listeners = new Set<() => void>();
 let version = 0;
 
+const requests = new Set<Lang>();
+
 function ensure(lang: Lang) {
-  if (loaded.has(lang) || lang === "en" || lang === "hi") return;
+  if (loaded.has(lang) || lang === "en" || lang === "hi" || requests.has(lang)) return;
+  requests.add(lang);
   LOADERS[lang]().then((d) => {
+    requests.delete(lang);
     loaded.set(lang, d);
     version++;
     listeners.forEach((l) => l());
+  }).catch(() => {
+    // Keep the current text for now and allow another attempt later.
+    setTimeout(() => requests.delete(lang), 10_000);
   });
 }
 
