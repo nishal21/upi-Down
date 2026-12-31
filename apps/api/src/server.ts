@@ -74,7 +74,7 @@ async function verifyTurnstile(token: string | undefined, ip: string): Promise<b
   );
 }
 
-app.get("/api/healthz", async () => ({ ok: true, sse: sseClients.size, degraded }));
+app.get("/api/healthz", async () => ({ ok: true, sse: sseClients.size, degraded, banks: getSnapshot().banks.length }));
 
 app.get("/api/status", async (_req, reply) => {
   reply.header("cache-control", "public, max-age=5, stale-while-revalidate=25");
@@ -86,13 +86,16 @@ app.get("/api/status/stream", (req, reply) => {
     reply.code(503).header("retry-after", "30").send({ ok: false, error: "server" });
     return;
   }
+  const origin = typeof req.headers.origin === "string" ? req.headers.origin : undefined;
+  const allowedOrigin = origin && config.corsOrigins.includes(origin) ? origin : undefined;
   const res = reply.raw;
   res.writeHead(200, {
     "content-type": "text/event-stream",
     "cache-control": "no-cache, no-transform",
     connection: "keep-alive",
     "x-accel-buffering": "no",
-    "access-control-allow-origin": String(req.headers.origin ?? "*"),
+    vary: "Origin",
+    ...(allowedOrigin ? { "access-control-allow-origin": allowedOrigin } : {}),
   });
   res.write(`retry: 10000\nevent: status\ndata: ${getSnapshotJson()}\n\n`);
   sseClients.add(res);
@@ -136,9 +139,21 @@ app.post<{ Body: ReportBody }>("/api/report", async (req, reply) => {
   } satisfies ReportResult;
 });
 
+function safeWrite(res: ServerResponse, chunk: string) {
+  if (res.destroyed || res.writableEnded) {
+    sseClients.delete(res);
+    return;
+  }
+  try {
+    res.write(chunk);
+  } catch {
+    sseClients.delete(res);
+  }
+}
+
 function broadcast() {
   const payload = `event: status\ndata: ${getSnapshotJson()}\n\n`;
-  for (const res of sseClients) res.write(payload);
+  for (const res of sseClients) safeWrite(res, payload);
 }
 
 function every(ms: number, fn: () => Promise<unknown> | unknown) {
@@ -164,7 +179,7 @@ every(5_000, async () => {
   if (rebuild(degraded)) broadcast();
 });
 every(25_000, () => {
-  for (const res of sseClients) res.write(": ping\n\n");
+  for (const res of sseClients) safeWrite(res, ": ping\n\n");
 });
 every(60_000, refreshSparks);
 every(10 * 60_000, refreshBaselines);

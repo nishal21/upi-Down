@@ -8,7 +8,7 @@ function isNativeHost() {
   try {
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
     if (cap?.isNativePlatform?.()) return true;
-    return location.hostname === "app.upidown.nishal.dev";
+    return location.hostname === "app.upidown.page" || location.hostname === "app.upidown.nishal.dev";
   } catch {
     return false;
   }

@@ -1,8 +1,10 @@
 "use client";
 
 import { useLayoutEffect, useState, type ReactNode } from "react";
-import { BootSplash } from "./boot-splash";
-import { Onboarding } from "./onboarding";
+import dynamic from "next/dynamic";
+
+const BootSplash = dynamic(() => import("./boot-splash").then((m) => m.BootSplash), { ssr: false });
+const Onboarding = dynamic(() => import("./onboarding").then((m) => m.Onboarding), { ssr: false });
 import { SoftBoundary } from "./soft-boundary";
 import { SwRegister } from "./sw-register";
 import { detectNative, markHtmlNative } from "@/lib/native";
@@ -79,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       {showSplash ? <BootSplash onDone={onSplashDone} /> : null}
-      {bootReady && !showSplash ? <Onboarding /> : null}
+      {bootReady && native && !done && !showSplash ? <Onboarding /> : null}
       <SwRegister />
       {showChrome ? (
         <SoftBoundary resetKey={done ? "in" : "out"}>{children}</SoftBoundary>

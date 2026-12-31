@@ -7,7 +7,8 @@ function cap(): Cap | undefined {
 }
 
 /** Capacitor WebView host from capacitor.config.ts — reliable even before the bridge injects. */
-export const NATIVE_HOST = "app.upidown.nishal.dev";
+export const NATIVE_HOST = "app.upidown.page";
+const NATIVE_HOSTS = new Set(["app.upidown.page", "app.upidown.nishal.dev"]);
 
 export const isNative = () => cap()?.isNativePlatform() === true;
 
@@ -17,7 +18,7 @@ export function detectNative(): boolean {
   if (isNative()) return true;
   try {
     if (document.documentElement.classList.contains("native")) return true;
-    if (location.hostname === NATIVE_HOST) return true;
+    if (NATIVE_HOSTS.has(location.hostname)) return true;
   } catch {
     /* ignore */
   }

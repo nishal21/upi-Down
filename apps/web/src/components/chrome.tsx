@@ -13,7 +13,7 @@ function Mark() {
   const { snapshot } = useLive();
   const anyDown = snapshot?.banks.some((b) => b.status === "down");
   return (
-    <span className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[3px] bg-base-content font-mono text-[10px] font-extrabold text-base-100">
+    <span aria-hidden="true" className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[3px] bg-base-content font-mono text-[10px] font-extrabold text-base-100">
       UPI
       <span
         className={`absolute -top-1 -end-1 size-2.5 rounded-full ring-2 ring-base-100 ${anyDown ? "bg-down" : "bg-ok"}`}

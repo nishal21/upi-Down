@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: "out",
   server: {
     // Must be a subdomain of the Turnstile widget's domain, and must differ from the API host.
-    hostname: "app.upidown.nishal.dev",
+    hostname: "app.upidown.page",
     androidScheme: "https",
   },
   android: {

@@ -1,13 +1,16 @@
 "use client";
 
 import { useIsNative } from "@/lib/use-native";
-import { BankDrawer } from "./bank-drawer";
+import dynamic from "next/dynamic";
+
+const BankDrawer = dynamic(() => import("./bank-drawer").then((m) => m.BankDrawer), { ssr: false });
+const CommandSearch = dynamic(() => import("./search").then((m) => m.CommandSearch), { ssr: false });
 import { Board } from "./board";
 import { FavoritesStrip } from "./favorites-strip";
 import { BoardProvider, useQuery } from "./board-context";
 import { Hero } from "./hero";
 import { LiveFeed } from "./live-feed";
-import { BankSearch, CommandSearch } from "./search";
+import { BankSearch } from "./search";
 
 function HomeBody({ native }: { native: boolean }) {
   const query = useQuery();

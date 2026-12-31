@@ -82,8 +82,9 @@ html.needs-splash body {
   --color-success-content: #06140b;
   --color-warning: #e9a825;
   --color-warning-content: #1a1203;
-  --color-error: #e4432d;
+  --color-error: #c52b17;
   --color-error-content: #fff4ef;
+  --color-down-ink: #ff6b57;
   --radius-selector: 0.25rem;
   --radius-field: 0.25rem;
   --radius-box: 0.25rem;
@@ -117,8 +118,9 @@ html.needs-splash body {
   --color-success-content: #f4efe3;
   --color-warning: #b77d0a;
   --color-warning-content: #fffaf0;
-  --color-error: #c8321d;
+  --color-error: #b92916;
   --color-error-content: #fff4ef;
+  --color-down-ink: #b92916;
   --radius-selector: 0.25rem;
   --radius-field: 0.25rem;
   --radius-box: 0.25rem;
@@ -156,6 +158,7 @@ html.needs-splash body {
   --color-accent-foreground: var(--color-accent-content);
 
   --color-down: var(--color-error);
+  --color-down-ink: var(--color-down-ink, var(--color-error));
   --color-slow: var(--color-warning);
   --color-ok: var(--color-success);
   --color-unknown: var(--color-neutral);

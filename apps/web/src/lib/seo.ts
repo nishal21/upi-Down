@@ -74,7 +74,7 @@ export function homeFaq() {
     },
     {
       q: "How do I check if my bank's UPI is down?",
-      a: "Search your bank on upidown.nishal.dev, open its page, and read the live status (Down, Slow, Working or No info). You can also tap Payment failed to add your report so others see it.",
+      a: "Search your bank on upidown.page, open its page, and read the live status (Down, Slow, Working or No info). You can also tap Payment failed to add your report so others see it.",
     },
     {
       q: "Why did my UPI payment fail?",

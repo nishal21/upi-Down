@@ -35,11 +35,6 @@ export interface PendingReport {
 
 export async function flush(rows: PendingReport[]): Promise<void> {
   if (rows.length === 0) return;
-  await sql`
-    INSERT INTO reports ${sql(
-      rows.map((r) => ({ bank_id: r.bankId, app_id: r.appId, kind: r.kind, created_at: r.at })),
-    )}`;
-
   const hourly = new Map<string, number>();
   for (const r of rows) {
     const hour = new Date(r.at);
@@ -55,9 +50,16 @@ export async function flush(rows: PendingReport[]): Promise<void> {
     const [entity, hour] = k.split("|");
     return { entity, hour, count };
   });
-  await sql`
-    INSERT INTO hourly_counts ${sql(values)}
-    ON CONFLICT (entity, hour) DO UPDATE SET count = hourly_counts.count + EXCLUDED.count`;
+  await sql.begin(async (tx) => {
+    const q = tx as unknown as typeof sql;
+    await q`
+      INSERT INTO reports ${sql(
+        rows.map((r) => ({ bank_id: r.bankId, app_id: r.appId, kind: r.kind, created_at: r.at })),
+      )}`;
+    await q`
+      INSERT INTO hourly_counts ${sql(values)}
+      ON CONFLICT (entity, hour) DO UPDATE SET count = hourly_counts.count + EXCLUDED.count`;
+  });
 }
 
 /** Last 24 hourly buckets per entity, oldest first. */

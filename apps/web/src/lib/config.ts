@@ -1,9 +1,9 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://upidown.nishal.dev").replace(/\/$/, "");
-/** Always absolute in production / Capacitor — relative /api hits the WebView host, not the API. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://upidown.page").replace(/\/$/, "");
+/** Always absolute in production / Capacitor: relative /api hits the WebView host, not the API. */
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://upidown.nishal.dev"
+  "https://upidown.page"
 ).replace(/\/$/, "");
 export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
