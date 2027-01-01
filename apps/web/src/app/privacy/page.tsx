@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BackHome } from "@/components/back-home";
 import { SITE_NAME, absoluteUrl, ogImages, twitterImages } from "@/lib/seo";
 
@@ -84,6 +85,14 @@ export default function Privacy() {
       <p>
         There is no account to delete. Clearing the app's storage or uninstalling removes everything on your device;
         server-side data is already anonymous and expires as described above.
+      </p>
+
+      <p>
+        See the{" "}
+        <Link href="/terms/" className="underline">
+          Terms of Service
+        </Link>{" "}
+        for the rules on using UPI Down?.
       </p>
 
       <h2>Contact</h2>

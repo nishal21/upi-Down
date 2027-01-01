@@ -5,6 +5,7 @@ import { Languages, Moon, Sun, WifiOff } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { LANGS, useT, type Lang } from "@/lib/i18n";
+import { en } from "@/lib/locales/en";
 import { refreshLive, useLive } from "@/lib/live";
 import { featureCopy } from "@/lib/feature-copy";
 import { istTime } from "@upi-down/shared";
@@ -144,6 +145,9 @@ export function Footer() {
           </Link>
           <Link href="/privacy/" className="hover:text-base-content">
             {t.privacy}
+          </Link>
+          <Link href="/terms/" className="hover:text-base-content">
+            {t.terms ?? en.terms}
           </Link>
           <Link href="/support/" className="web-seo hover:text-base-content">
             Support

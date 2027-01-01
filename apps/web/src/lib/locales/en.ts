@@ -79,6 +79,7 @@ export const en = {
   disclaimer: "Based on recent reports from people like you. Not from NPCI or any bank.",
   notAffiliated: "Not affiliated with NPCI, any bank or any UPI app. No payments are processed here.",
   privacy: "Privacy",
+  terms: "Terms",
   about: "About",
   offlineBanner: "You're offline. That may be why the payment failed. Showing last known status.",
   staleBanner: "Showing saved status. Reconnecting…",
@@ -90,4 +91,4 @@ export const en = {
   allBanks: "Check other banks",
 };
 
-export type Dict = typeof en;
+export type Dict = Omit<typeof en, "terms"> & { terms?: string };

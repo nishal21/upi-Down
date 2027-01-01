@@ -7,6 +7,7 @@ UPI Down? answers: “Is UPI down right now, or is it just me?” Status is comp
 - [Home – live board](https://upidown.nishal.dev/): Search every NPCI UPI member, favourites, report a failure
 - [How it works](https://upidown.nishal.dev/about/): Status rules and NPCI member list source
 - [Privacy](https://upidown.nishal.dev/privacy/): What is collected and how long it is kept
+- [Terms of Service](https://upidown.nishal.dev/terms/): Rules for using the website and Android app
 
 ## High-traffic bank status pages
 - [SBI UPI down?](https://upidown.nishal.dev/sbi-upi-down/)
