@@ -45,6 +45,8 @@ const webAppLd = jsonLdGraph([
     name: "UPI Down?",
     description: DEFAULT_DESCRIPTION,
     inLanguage: "en-IN",
+    publisher: { "@id": "https://nkcodex.nishal.dev/#org" },
+    creator: { "@id": "https://nishal.dev/#person", name: "Nishal K", url: "https://nishal.dev" },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -65,6 +67,9 @@ const webAppLd = jsonLdGraph([
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     description: DEFAULT_DESCRIPTION,
     inLanguage: "en-IN",
+    author: { "@id": "https://nishal.dev/#person", name: "Nishal K", url: "https://nishal.dev" },
+    creator: { "@id": "https://nishal.dev/#person", name: "Nishal K", url: "https://nishal.dev" },
+    publisher: { "@id": "https://nkcodex.nishal.dev/#org" },
     audience: { "@type": "Audience", geographicArea: { "@type": "Country", name: "India" } },
   },
   {
