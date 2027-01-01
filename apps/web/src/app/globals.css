@@ -33,9 +33,6 @@ html.native body {
 .app-footer {
   padding-bottom: max(1.5rem, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
-html.native #main {
-  padding-bottom: max(0.5rem, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
-}
 html.native [data-sonner-toaster] {
   top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 0.75rem) !important;
 }
@@ -484,9 +481,12 @@ button, a, select, input, summary {
   outline: 2px solid var(--color-base-content);
   outline-offset: 2px;
 }
-html.native #main,
-html.native main {
-  padding-bottom: calc(6rem + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+html.native #main {
+  padding-bottom: 0;
+}
+html.native main:not(#main),
+html.native .app-footer {
+  padding-bottom: calc(4.5rem + max(0.5rem, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))));
 }
 
 #main,
@@ -514,6 +514,25 @@ h1, h2, h3 {
   padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
 }
+/* Only the bank content scrolls. Vaul adds a background pseudo-element below
+   the drawer, which would otherwise become a blank scrollable area. */
+[data-slot="drawer-content"].bank-drawer {
+  overflow: hidden;
+}
+@supports (overflow: clip) {
+  [data-slot="drawer-content"].bank-drawer {
+    overflow: clip;
+  }
+}
+.bank-drawer-scroll {
+  overscroll-behavior-y: contain;
+}
+
+/* The report picker scrolls as a whole, so it must not include that extension. */
+[data-vaul-drawer][data-slot="drawer-content"]:not(.bank-drawer)::after {
+  display: none;
+}
+
 [data-slot="drawer-content"][data-vaul-drawer-direction="bottom"] {
   max-height: calc(100vh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
   max-height: calc(100dvh - var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
